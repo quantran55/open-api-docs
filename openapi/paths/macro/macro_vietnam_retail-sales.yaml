@@ -45,8 +45,9 @@ get:
     but no percentage, or a figure cannot be computed, `value` is `null`, never 0, and
     `null_reason` says why.
 
-    **History.** All lines start in January 2025. By month, `total` goes back to 2011 and
-    `goods` to 2014, with gaps in the growth rates before 2020.
+    **History.** By month, `total` goes back to June 2011 and `goods` and `services` to
+    May 2014, with gaps in the growth rates before 2020. The parts of `services` and all
+    year-to-date lines start in January 2025.
 
     Pass `asOf` to get the series as it was known at the end of a past day
     (point-in-time, for backtests).

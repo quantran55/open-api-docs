@@ -4700,6 +4700,283 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '500':
           $ref: '#/components/responses/InternalError'
+  /openapi/v1/macro/vietnam/retail-sales:
+    get:
+      operationId: macroVietnamRetailSales
+      tags:
+        - Macro
+      summary: Vietnam retail sales (NSO)
+      description: |
+        Total retail sales of goods and consumer services in Vietnam, at current prices, from
+        the monthly socio-economic report of the National Statistics Office of Viet Nam (NSO),
+        for single months or year-to-date.
+
+        `lines` has one entry per component and metric, and `points` has one entry per period,
+        oldest first.
+
+        | `component` | Line | `parent` |
+        | --- | --- | --- |
+        | `total` | Total retail sales & services | `null` |
+        | `goods` | Retail goods | `total` |
+        | `services` | Services (total minus goods) | `total` |
+        | `accommodation_food` | Accommodation & food services | `services` |
+        | `travel` | Travel services | `services` |
+        | `other_services` | Other services | `services` |
+
+        | `metric` | `unit` | Meaning |
+        | --- | --- | --- |
+        | `value` | `bn_vnd` | Level in billion VND |
+        | `yoy` | `%` | Change against the same period of the previous year, as NSO publishes it |
+        | `real_yoy` | `%` | The same change with price changes removed; `total` with `basis=ytd` only |
+        | `share` | `%` | Part of `total`, both from the same release |
+
+        **Releases.** NSO first publishes a month as an estimate, then prints a preliminary
+        figure for it in a later report. By default you get the first release. Pass
+        `release=latest` for the latest level and share. `yoy` and `real_yoy` stay on the
+        estimate in both cases, because NSO does not reprint them. Every point says which
+        release it comes from (`status`, `release_seq`) and when NSO published it
+        (`knowledge_at`).
+
+        **Published and computed figures.** `classification` is `RAW` for figures NSO
+        publishes. It is `COMPUTED` for `services`, which HayInsights derives from the levels
+        and growth rates of `total` and `goods`, and for every `share`. Use `yoy` as given:
+        dividing two levels gives another number (19.44 instead of 16.66 for November 2026),
+        because NSO compares with a revised figure for the previous year. For the same reason,
+        do not add months to get a year-to-date figure; use `basis=ytd`.
+
+        **Missing data.** A period NSO has not published has no point. When NSO gives a level
+        but no percentage, or a figure cannot be computed, `value` is `null`, never 0, and
+        `null_reason` says why.
+
+        **History.** All lines start in January 2025. By month, `total` goes back to 2011 and
+        `goods` to 2014, with gaps in the growth rates before 2020.
+
+        Pass `asOf` to get the series as it was known at the end of a past day
+        (point-in-time, for backtests).
+
+        Source: National Statistics Office of Viet Nam ([www.nso.gov.vn](https://www.nso.gov.vn)).
+        Cite the source when you republish these numbers.
+      x-feature-code: macro_data
+      x-mint:
+        href: /api-reference/macro/vietnam-retail-sales
+      x-api-weight: 2
+      parameters:
+        - name: basis
+          in: query
+          required: false
+          description: |
+            `monthly` for single months, `ytd` for year-to-date figures counted from January.
+            A year-to-date period is named by its last month: `2026-11` is the first 11 months
+            of 2026.
+          schema:
+            type: string
+            enum:
+              - monthly
+              - ytd
+            default: monthly
+            example: monthly
+        - name: from
+          in: query
+          required: false
+          description: |
+            First month (`YYYY-MM`), inclusive, not before `2009-01`. Omit for 11 months before
+            `to`. One call covers at most 60 months.
+          schema:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+            example: 2026-10
+        - name: to
+          in: query
+          required: false
+          description: Last month (`YYYY-MM`), inclusive. Omit for the latest month with data.
+          schema:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+            example: 2026-11
+        - name: release
+          in: query
+          required: false
+          description: |
+            `first` for the figure first published for each period, `latest` for the latest
+            revision of `value` and `share`.
+          schema:
+            type: string
+            enum:
+              - first
+              - latest
+            default: first
+            example: first
+        - name: asOf
+          in: query
+          required: false
+          description: |
+            Point-in-time date (`YYYY-MM-DD`): return only what was known by the end of that
+            day in Vietnam time (UTC+7). Omit for the latest data.
+          schema:
+            type: string
+            format: date
+            example: '2026-12-24'
+      responses:
+        '200':
+          description: |
+            Retail sales by component. The example shows 2 of the 6 components, for October and
+            November 2026.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MacroVietnamRetailSalesResponse'
+              example:
+                success: true
+                statusCode: 200
+                data:
+                  basis: monthly
+                  release: first
+                  from: 2026-10
+                  to: 2026-11
+                  lines:
+                    - component: total
+                      name: Total retail sales & services
+                      parent: null
+                      metric: value
+                      unit: bn_vnd
+                      classification: RAW
+                      as_of: 2026-11
+                      points:
+                        - period: 2026-10
+                          value: 695471.8800273181
+                          status: estimate
+                          release_seq: 1
+                          knowledge_at: '2026-11-03T09:00:31+07:00'
+                          knowledge_at_basis: published
+                        - period: 2026-11
+                          value: 718011.2403133431
+                          status: estimate
+                          release_seq: 1
+                          knowledge_at: '2026-12-03T09:00:33+07:00'
+                          knowledge_at_basis: published
+                    - component: total
+                      name: Total retail sales & services
+                      parent: null
+                      metric: yoy
+                      unit: '%'
+                      classification: RAW
+                      as_of: 2026-11
+                      points:
+                        - period: 2026-10
+                          value: 14.74
+                          status: estimate
+                          release_seq: 1
+                          knowledge_at: '2026-11-03T09:00:31+07:00'
+                          knowledge_at_basis: published
+                        - period: 2026-11
+                          value: 16.66
+                          status: estimate
+                          release_seq: 1
+                          knowledge_at: '2026-12-03T09:00:33+07:00'
+                          knowledge_at_basis: published
+                    - component: total
+                      name: Total retail sales & services
+                      parent: null
+                      metric: share
+                      unit: '%'
+                      classification: COMPUTED
+                      as_of: 2026-11
+                      points:
+                        - period: 2026-10
+                          value: 100
+                          status: estimate
+                          release_seq: 1
+                          knowledge_at: '2026-11-03T09:00:31+07:00'
+                          knowledge_at_basis: published
+                        - period: 2026-11
+                          value: 100
+                          status: estimate
+                          release_seq: 1
+                          knowledge_at: '2026-12-03T09:00:33+07:00'
+                          knowledge_at_basis: published
+                    - component: services
+                      name: Services
+                      parent: total
+                      metric: value
+                      unit: bn_vnd
+                      classification: COMPUTED
+                      as_of: 2026-11
+                      points:
+                        - period: 2026-10
+                          value: 176447.7994042402
+                          status: estimate
+                          release_seq: 1
+                          knowledge_at: '2026-11-03T09:00:31+07:00'
+                          knowledge_at_basis: published
+                        - period: 2026-11
+                          value: 182421.4830710658
+                          status: estimate
+                          release_seq: 1
+                          knowledge_at: '2026-12-03T09:00:33+07:00'
+                          knowledge_at_basis: published
+                    - component: services
+                      name: Services
+                      parent: total
+                      metric: yoy
+                      unit: '%'
+                      classification: COMPUTED
+                      as_of: 2026-11
+                      points:
+                        - period: 2026-10
+                          value: 17.91
+                          status: estimate
+                          release_seq: 1
+                          knowledge_at: '2026-11-03T09:00:31+07:00'
+                          knowledge_at_basis: published
+                        - period: 2026-11
+                          value: 19.95
+                          status: estimate
+                          release_seq: 1
+                          knowledge_at: '2026-12-03T09:00:33+07:00'
+                          knowledge_at_basis: published
+                    - component: services
+                      name: Services
+                      parent: total
+                      metric: share
+                      unit: '%'
+                      classification: COMPUTED
+                      as_of: 2026-11
+                      points:
+                        - period: 2026-10
+                          value: 25.37
+                          status: estimate
+                          release_seq: 1
+                          knowledge_at: '2026-11-03T09:00:31+07:00'
+                          knowledge_at_basis: published
+                        - period: 2026-11
+                          value: 25.41
+                          status: estimate
+                          release_seq: 1
+                          knowledge_at: '2026-12-03T09:00:33+07:00'
+                          knowledge_at_basis: published
+                meta:
+                  source: nso
+                  source_url: https://www.nso.gov.vn
+                  as_of: 2026-11
+                  as_of_date: null
+                  release: first
+                  unit: per_line
+                  classification: per_line
+                  formula_version: vn-retail-sales-v1
+                  was_restated: true
+                  served_from_cache: false
+                  cache_expires_at: '2026-12-24T09:00:00.000Z'
+                  timestamp: '2026-12-24T03:00:00.000Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /openapi/v1/macro/indicators/gdp-growth-rate:
     get:
       operationId: macroIndicatorGdpGrowthRate
@@ -14508,6 +14785,257 @@ components:
               $ref: '#/components/schemas/CpiByComponentSeries'
             meta:
               $ref: '#/components/schemas/CpiByComponentMeta'
+    RetailSalesPoint:
+      type: object
+      description: One period of a line.
+      required:
+        - period
+        - value
+        - status
+        - release_seq
+        - knowledge_at
+        - knowledge_at_basis
+      properties:
+        period:
+          type: string
+          description: Month (`YYYY-MM`). With `basis=ytd` it is the last month of the year-to-date period.
+          example: 2026-11
+        value:
+          type:
+            - number
+            - 'null'
+          description: |
+            Billion VND with the decimals of the source, or % to 2 decimals. `null` when NSO left
+            the figure out or it cannot be computed; `null_reason` says which.
+          example: 19.95
+        status:
+          type: string
+          enum:
+            - estimate
+            - preliminary
+          description: Which release the figure comes from.
+          example: estimate
+        release_seq:
+          type: integer
+          enum:
+            - 1
+            - 2
+          description: 'Fixed code of the release: `1` estimate, `2` preliminary. It does not count publications.'
+          example: 1
+        knowledge_at:
+          type: string
+          format: date-time
+          description: When NSO published the figure, in Vietnam time (`+07:00`). `asOf` compares against it.
+          example: '2026-12-03T09:00:33+07:00'
+        knowledge_at_basis:
+          type: string
+          enum:
+            - published
+            - estimated
+          description: |
+            `published`: the time NSO posted the report. `estimated`: the last day of the report
+            month, used for reports before 2020.
+          example: published
+        null_reason:
+          type: string
+          enum:
+            - not_published
+            - missing_same_release_input
+            - missing_base_period
+          description: |
+            Only on points whose `value` is `null`. `not_published`: NSO gave the level but no
+            percentage. `missing_same_release_input`: the figures needed do not all come from
+            one release. `missing_base_period`: there is nothing to divide by.
+          example: not_published
+    RetailSalesLine:
+      type: object
+      description: One metric of one component.
+      required:
+        - component
+        - name
+        - parent
+        - metric
+        - unit
+        - classification
+        - as_of
+        - points
+      properties:
+        component:
+          type: string
+          enum:
+            - total
+            - goods
+            - services
+            - accommodation_food
+            - travel
+            - other_services
+          description: Stable code of the component. It does not change when NSO renames a line.
+          example: services
+        name:
+          type: string
+          description: Name in English.
+          example: Services
+        parent:
+          type:
+            - string
+            - 'null'
+          description: Code of the parent component; `null` for `total`.
+          example: total
+        metric:
+          type: string
+          enum:
+            - value
+            - yoy
+            - real_yoy
+            - share
+          description: |
+            `value` level at current prices, `yoy` change against the same period of the previous
+            year, `real_yoy` that change with price changes removed (`total` and `ytd` only),
+            `share` part of `total`.
+          example: yoy
+        unit:
+          type: string
+          enum:
+            - bn_vnd
+            - '%'
+          description: 'Unit of `points[].value`: `bn_vnd` is billion VND.'
+          example: '%'
+        classification:
+          type: string
+          enum:
+            - RAW
+            - COMPUTED
+          description: '`RAW` as published by NSO, `COMPUTED` by HayInsights from published figures.'
+          example: COMPUTED
+        as_of:
+          type:
+            - string
+            - 'null'
+          description: Last period with a point in this line (`YYYY-MM`); `null` when `points` is empty.
+          example: 2026-11
+        points:
+          type: array
+          description: One entry per period, oldest first. A period NSO has not published has no entry.
+          items:
+            $ref: '#/components/schemas/RetailSalesPoint'
+    RetailSalesSeries:
+      type: object
+      description: Vietnam retail sales for one basis, one line per component and metric.
+      required:
+        - basis
+        - release
+        - from
+        - to
+        - lines
+      properties:
+        basis:
+          type: string
+          enum:
+            - monthly
+            - ytd
+          description: Same as the `basis` parameter.
+          example: monthly
+        release:
+          type: string
+          enum:
+            - first
+            - latest
+          description: Same as the `release` parameter.
+          example: first
+        from:
+          type: string
+          description: First month of the range (`YYYY-MM`), after defaults are applied.
+          example: 2025-12
+        to:
+          type: string
+          description: Last month of the range (`YYYY-MM`), after defaults are applied.
+          example: 2026-11
+        lines:
+          type: array
+          description: |
+            Every component and metric of the basis, in table order: 18 lines for `monthly`,
+            19 for `ytd` (`real_yoy` is the extra one). A line with no data in the range is still
+            listed, with `points: []`.
+          items:
+            $ref: '#/components/schemas/RetailSalesLine'
+    RetailSalesMeta:
+      description: |
+        Response metadata for Vietnam retail sales. On top of `timestamp`, it says where the
+        numbers came from, which releases they cover, and how fresh the response is.
+      allOf:
+        - $ref: '#/components/schemas/Meta'
+        - type: object
+          properties:
+            source:
+              type: string
+              description: 'Data provider: `nso`, the National Statistics Office of Viet Nam.'
+              example: nso
+            source_url:
+              type: string
+              format: uri
+              description: The provider's website.
+              example: https://www.nso.gov.vn
+            as_of:
+              type:
+                - string
+                - 'null'
+              description: Last period with a level of `total` in the response (`YYYY-MM`).
+              example: 2026-11
+            as_of_date:
+              type:
+                - string
+                - 'null'
+              format: date
+              description: The `asOf` date you sent; `null` without one.
+              example: '2026-11-15'
+            release:
+              type: string
+              enum:
+                - first
+                - latest
+              description: Same as `data.release`.
+              example: first
+            unit:
+              type: string
+              description: 'Always `per_line`: read `unit` in each line.'
+              example: per_line
+            classification:
+              type: string
+              description: 'Always `per_line`: read `classification` in each line.'
+              example: per_line
+            formula_version:
+              type: string
+              description: Version tag of the formulas behind `COMPUTED` lines.
+              example: vn-retail-sales-v1
+            was_restated:
+              type: boolean
+              description: |
+                NSO has since published a later release of at least one figure in this response.
+                Call again with `release=latest` to get it. With `asOf`, only releases known on
+                that day count.
+              example: true
+            served_from_cache:
+              type: boolean
+              description: Whether the response was served from cache.
+              example: false
+            cache_expires_at:
+              type:
+                - string
+                - 'null'
+              format: date-time
+              description: When the cached copy expires (6 h; new data replaces it right away).
+              example: '2026-12-24T09:00:00.000Z'
+    MacroVietnamRetailSalesResponse:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              $ref: '#/components/schemas/RetailSalesSeries'
+            meta:
+              $ref: '#/components/schemas/RetailSalesMeta'
     IndicatorColumn:
       type: object
       description: One period (column) of an indicator table.

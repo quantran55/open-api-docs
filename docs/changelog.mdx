@@ -3,6 +3,22 @@ title: "Changelog"
 description: "Notable changes to the HayInsights Open API."
 ---
 
+<Update label="0.9.0" description="2026-12-24">
+  **Vietnam retail sales.**
+
+  **Added**
+
+  - **Macro · Vietnam retail sales** — `GET /macro/vietnam/retail-sales`: total retail
+    sales of goods and consumer services, with goods, services and the three parts of
+    services, by month or year-to-date (`basis`). Each has its level in billion VND, its %
+    change against the same period of the previous year and its share of the total; the
+    year-to-date total also has its growth with price changes removed. Source: National
+    Statistics Office of Viet Nam. Supports `release` for the first or the latest release
+    and `asOf` for point-in-time queries.
+
+  Gated by `macro_data` and costs 2 weight per call, like the other Macro endpoints.
+</Update>
+
 <Update label="0.8.0" description="2026-11-10">
   **US Fed Funds rate and FOMC meetings.**
 

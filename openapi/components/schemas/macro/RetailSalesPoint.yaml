@@ -1,0 +1,59 @@
+type: object
+description: One period of a line.
+required:
+  - period
+  - value
+  - status
+  - release_seq
+  - knowledge_at
+  - knowledge_at_basis
+properties:
+  period:
+    type: string
+    description: Month (`YYYY-MM`). With `basis=ytd` it is the last month of the year-to-date period.
+    example: "2026-11"
+  value:
+    type: ["number", "null"]
+    description: |
+      Billion VND with the decimals of the source, or % to 2 decimals. `null` when NSO left
+      the figure out or it cannot be computed; `null_reason` says which.
+    example: 19.95
+  status:
+    type: string
+    enum:
+      - estimate
+      - preliminary
+    description: Which release the figure comes from.
+    example: estimate
+  release_seq:
+    type: integer
+    enum:
+      - 1
+      - 2
+    description: "Fixed code of the release: `1` estimate, `2` preliminary. It does not count publications."
+    example: 1
+  knowledge_at:
+    type: string
+    format: date-time
+    description: When NSO published the figure, in Vietnam time (`+07:00`). `asOf` compares against it.
+    example: "2026-12-03T09:00:33+07:00"
+  knowledge_at_basis:
+    type: string
+    enum:
+      - published
+      - estimated
+    description: |
+      `published`: the time NSO posted the report. `estimated`: the last day of the report
+      month, used for reports before 2020.
+    example: published
+  null_reason:
+    type: string
+    enum:
+      - not_published
+      - missing_same_release_input
+      - missing_base_period
+    description: |
+      Only on points whose `value` is `null`. `not_published`: NSO gave the level but no
+      percentage. `missing_same_release_input`: the figures needed do not all come from
+      one release. `missing_base_period`: there is nothing to divide by.
+    example: not_published

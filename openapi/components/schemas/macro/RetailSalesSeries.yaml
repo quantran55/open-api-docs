@@ -1,0 +1,39 @@
+type: object
+description: Vietnam retail sales for one basis, one line per component and metric.
+required:
+  - basis
+  - release
+  - from
+  - to
+  - lines
+properties:
+  basis:
+    type: string
+    enum:
+      - monthly
+      - ytd
+    description: Same as the `basis` parameter.
+    example: monthly
+  release:
+    type: string
+    enum:
+      - first
+      - latest
+    description: Same as the `release` parameter.
+    example: first
+  from:
+    type: string
+    description: First month of the range (`YYYY-MM`), after defaults are applied.
+    example: "2025-12"
+  to:
+    type: string
+    description: Last month of the range (`YYYY-MM`), after defaults are applied.
+    example: "2026-11"
+  lines:
+    type: array
+    description: |
+      Every component and metric of the basis, in table order: 18 lines for `monthly`,
+      19 for `ytd` (`real_yoy` is the extra one). A line with no data in the range is still
+      listed, with `points: []`.
+    items:
+      $ref: "./RetailSalesLine.yaml"

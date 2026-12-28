@@ -1,0 +1,66 @@
+type: object
+description: One metric of one component.
+required:
+  - component
+  - name
+  - parent
+  - metric
+  - unit
+  - classification
+  - as_of
+  - points
+properties:
+  component:
+    type: string
+    enum:
+      - total
+      - goods
+      - services
+      - accommodation_food
+      - travel
+      - other_services
+    description: Stable code of the component. It does not change when NSO renames a line.
+    example: services
+  name:
+    type: string
+    description: Name in English.
+    example: Services
+  parent:
+    type: ["string", "null"]
+    description: Code of the parent component; `null` for `total`.
+    example: total
+  metric:
+    type: string
+    enum:
+      - value
+      - yoy
+      - real_yoy
+      - share
+    description: |
+      `value` level at current prices, `yoy` change against the same period of the previous
+      year, `real_yoy` that change with price changes removed (`total` and `ytd` only),
+      `share` part of `total`.
+    example: yoy
+  unit:
+    type: string
+    enum:
+      - bn_vnd
+      - "%"
+    description: "Unit of `points[].value`: `bn_vnd` is billion VND."
+    example: "%"
+  classification:
+    type: string
+    enum:
+      - RAW
+      - COMPUTED
+    description: "`RAW` as published by NSO, `COMPUTED` by HayInsights from published figures."
+    example: COMPUTED
+  as_of:
+    type: ["string", "null"]
+    description: Last period with a point in this line (`YYYY-MM`); `null` when `points` is empty.
+    example: "2026-11"
+  points:
+    type: array
+    description: One entry per period, oldest first. A period NSO has not published has no entry.
+    items:
+      $ref: "./RetailSalesPoint.yaml"

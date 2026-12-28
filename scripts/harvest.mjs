@@ -80,6 +80,7 @@ const ENDPOINTS = [
   ['macroJapanCentralGovDebt', '/openapi/v1/macro/japan/central-gov-debt'],
   ['macroPmiManufacturing', '/openapi/v1/macro/pmi/us/manufacturing?period=3M'],
   ['macroVietnamCpiByComponent', '/openapi/v1/macro/vietnam/cpi-by-component'],
+  ['macroVietnamRetailSales', '/openapi/v1/macro/vietnam/retail-sales'],
   ['macroIndicatorPmi', '/openapi/v1/macro/indicators/pmi'],
   // Real Estate
   ['realEstateCountrySummary', '/openapi/v1/real-estate/vn'],

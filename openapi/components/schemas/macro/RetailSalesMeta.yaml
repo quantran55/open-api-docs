@@ -1,0 +1,60 @@
+description: |
+  Response metadata for Vietnam retail sales. On top of `timestamp`, it says where the
+  numbers came from, which releases they cover, and how fresh the response is.
+allOf:
+  - $ref: "../common/Meta.yaml"
+  - type: object
+    properties:
+      source:
+        type: string
+        description: "Data provider: `nso`, the National Statistics Office of Viet Nam."
+        example: nso
+      source_url:
+        type: string
+        format: uri
+        description: The provider's website.
+        example: https://www.nso.gov.vn
+      as_of:
+        type: ["string", "null"]
+        description: Last period with a level of `total` in the response (`YYYY-MM`).
+        example: "2026-11"
+      as_of_date:
+        type: ["string", "null"]
+        format: date
+        description: The `asOf` date you sent; `null` without one.
+        example: "2026-11-15"
+      release:
+        type: string
+        enum:
+          - first
+          - latest
+        description: Same as `data.release`.
+        example: first
+      unit:
+        type: string
+        description: "Always `per_line`: read `unit` in each line."
+        example: per_line
+      classification:
+        type: string
+        description: "Always `per_line`: read `classification` in each line."
+        example: per_line
+      formula_version:
+        type: string
+        description: Version tag of the formulas behind `COMPUTED` lines.
+        example: vn-retail-sales-v1
+      was_restated:
+        type: boolean
+        description: |
+          NSO has since published a later release of at least one figure in this response.
+          Call again with `release=latest` to get it. With `asOf`, only releases known on
+          that day count.
+        example: true
+      served_from_cache:
+        type: boolean
+        description: Whether the response was served from cache.
+        example: false
+      cache_expires_at:
+        type: ["string", "null"]
+        format: date-time
+        description: When the cached copy expires (6 h; new data replaces it right away).
+        example: "2026-12-24T09:00:00.000Z"

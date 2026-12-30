@@ -1,0 +1,41 @@
+type: object
+description: Daily prices of one bond.
+required:
+  - asOf
+  - symbol
+  - termsBasis
+  - latestDate
+  - wasRestated
+  - points
+properties:
+  asOf:
+    type: string
+    format: date
+    description: "The day the response describes: `asOf`, or today in Vietnam time."
+    example: "2026-12-30"
+  symbol:
+    type: string
+    description: Bond ticker on HNX.
+    example: CII426028
+  termsBasis:
+    type: [string, "null"]
+    enum:
+      - BCB
+      - tạm tính
+      - null
+    description: "Where the coupon terms come from: `BCB` = read from the listing prospectus; `tạm tính` = provisional, built from HNX and VSDC data; `null` = no terms yet, so there is no coupon schedule."
+    example: BCB
+  latestDate:
+    type: [string, "null"]
+    format: date
+    description: Last session in `points`.
+    example: "2026-12-25"
+  wasRestated:
+    type: boolean
+    description: "`true` when a source has corrected any session in the response after first publishing it."
+    example: false
+  points:
+    type: array
+    description: One entry per session, oldest first.
+    items:
+      $ref: ./BondDailyPoint.yaml

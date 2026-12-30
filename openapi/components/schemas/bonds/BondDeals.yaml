@@ -1,0 +1,73 @@
+type: object
+description: Negotiated deals of one bond on one day.
+required:
+  - symbol
+  - tradeDate
+  - count
+  - totalQuantity
+  - totalValue
+  - averagePrice
+  - hnxNegotiatedVolume
+  - isComplete
+  - deals
+properties:
+  symbol:
+    type: string
+    description: Bond ticker on HNX.
+    example: CII426028
+  tradeDate:
+    type: [string, "null"]
+    format: date
+    description: Day of the list; `null` when no such trade has ever been stored for this bond.
+    example: "2026-12-25"
+  count:
+    type: integer
+    description: Number of entries.
+    example: 3
+  totalQuantity:
+    type: number
+    description: Bonds, all entries.
+    example: 354000
+  totalValue:
+    type: number
+    description: VND, all entries.
+  averagePrice:
+    type: [number, "null"]
+    description: "`totalValue` / `totalQuantity`; `null` without deals."
+    example: 113050.847
+  hnxNegotiatedVolume:
+    type: [number, "null"]
+    description: Negotiated volume published by HNX for the day.
+    example: 354000
+  isComplete:
+    type: [boolean, "null"]
+    description: Whether `totalQuantity` equals the HNX total; `null` when HNX has no total for the day yet.
+    example: true
+  deals:
+    type: array
+    description: One entry per deal, oldest first.
+    items:
+      type: object
+      description: One negotiated deal.
+      required:
+        - time
+        - price
+        - quantity
+        - value
+      properties:
+        time:
+          type: string
+          description: Vietnam time.
+          example: "14:08:25"
+        price:
+          type: number
+          description: VND per bond.
+          example: 130000
+        quantity:
+          type: number
+          description: Bonds.
+          example: 10000
+        value:
+          type: number
+          description: VND.
+          example: 1300000000

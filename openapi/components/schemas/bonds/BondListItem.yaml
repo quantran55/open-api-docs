@@ -1,0 +1,151 @@
+type: object
+description: One corporate bond.
+required:
+  - symbol
+  - issuerName
+  - issuerNameEn
+  - isin
+  - bondName
+  - issueDate
+  - maturityDate
+  - firstTradingDate
+  - faceValue
+  - listedVolume
+  - outstandingVolume
+  - couponRatePct
+  - couponFrequencyMonths
+  - termsBasis
+  - nextPaymentDate
+  - nextRecordDate
+  - nextRecordStatus
+  - lastTradeDate
+  - lastClosePrice
+  - lastCloseDate
+  - tradingStatus
+  - prospectusUrl
+  - updatedAt
+  - delistedAt
+  - delistReason
+properties:
+  symbol:
+    type: string
+    description: Bond ticker on HNX.
+    example: CII426028
+  issuerName:
+    type: [string, "null"]
+    description: Issuer name in Vietnamese.
+    example: CTCP Đầu tư Hạ tầng Kỹ Thuật Thành phố Hồ Chí Minh
+  issuerNameEn:
+    type: [string, "null"]
+    description: Issuer name in English.
+    example: Ho Chi Minh City Infrastructure Investment Joint Stock Company
+  isin:
+    type: [string, "null"]
+    description: ISIN registered at VSDC.
+    example: VNCII4260283
+  bondName:
+    type: [string, "null"]
+    description: Name of the bond, often the code the issuer gave it before listing.
+    example: CII425002
+  issueDate:
+    type: [string, "null"]
+    format: date
+    description: Issue date.
+    example: "2026-06-25"
+  maturityDate:
+    type: [string, "null"]
+    format: date
+    description: Maturity date.
+    example: "2041-06-25"
+  firstTradingDate:
+    type: [string, "null"]
+    format: date
+    description: First trading date on HNX.
+    example: "2026-09-15"
+  faceValue:
+    type: [number, "null"]
+    description: Face value in VND.
+    example: 100000
+  listedVolume:
+    type: [number, "null"]
+    description: Bonds listed.
+    example: 25000000
+  outstandingVolume:
+    type: [number, "null"]
+    description: Bonds outstanding.
+    example: 25000000
+  couponRatePct:
+    type: [number, "null"]
+    description: Coupon rate HNX displays, in % per annum. HNX often still shows the previous period; for the current rate use `summary.currentRatePct` of the bond detail endpoint.
+    example: 10
+  couponFrequencyMonths:
+    type: [integer, "null"]
+    description: Months between two coupon payments.
+    example: 3
+  termsBasis:
+    type: [string, "null"]
+    enum:
+      - BCB
+      - tạm tính
+      - null
+    description: "Where the coupon terms come from: `BCB` = read from the listing prospectus; `tạm tính` = provisional, built from HNX and VSDC data; `null` = no terms yet, so there is no coupon schedule."
+    example: BCB
+  nextPaymentDate:
+    type: [string, "null"]
+    format: date
+    description: Next coupon payment date.
+    example: "2027-03-25"
+  nextRecordDate:
+    type: [string, "null"]
+    format: date
+    description: Record date of the next coupon.
+    example: "2027-03-10"
+  nextRecordStatus:
+    type: [string, "null"]
+    enum:
+      - công bố
+      - ước tính
+      - null
+    description: "`công bố` = the record date is announced by VSDC; `ước tính` = estimated by HayInsights."
+    example: ước tính
+  lastTradeDate:
+    type: [string, "null"]
+    format: date
+    description: Latest session stored for this bond.
+    example: "2026-12-29"
+  lastClosePrice:
+    type: [number, "null"]
+    description: Latest closing price from matched trades, VND per bond, including accrued interest.
+    example: 86000
+  lastCloseDate:
+    type: [string, "null"]
+    format: date
+    description: Session of `lastClosePrice`.
+    example: "2026-12-29"
+  tradingStatus:
+    type: [string, "null"]
+    description: Trading status as HNX words it, in Vietnamese.
+    example: Hoạt động
+  prospectusUrl:
+    type: [string, "null"]
+    format: uri
+    description: Listing prospectus on the HNX website.
+    example: https://owa.hnx.vn/ftp///cims/2026/9_W2/000000016846018_01_BCB_CII_compressed.pdf
+  updatedAt:
+    type: [string, "null"]
+    format: date-time
+    description: When HayInsights last stored new data for this bond.
+    example: "2026-12-29T14:32:24.701Z"
+  delistedAt:
+    type: [string, "null"]
+    format: date-time
+    description: When the bond was last seen on the HNX list before it left; `null` while listed.
+  delistReason:
+    type: [string, "null"]
+    enum:
+      - maturity
+      - early_redemption
+      - delisted
+      - unknown
+      - null
+    description: Why it left the exchange; `null` while listed.

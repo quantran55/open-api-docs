@@ -1,0 +1,370 @@
+type: object
+description: Terms, coupon schedule and trading history of one bond.
+required:
+  - asOf
+  - symbol
+  - termsBasis
+  - info
+  - summary
+  - couponSegments
+  - referenceRates
+  - referenceSeries
+  - schedule
+  - legacySchedule
+  - daily
+  - ticks
+  - checks
+  - holidays
+  - notes
+  - formulaVersion
+  - wasRestated
+properties:
+  asOf:
+    type: string
+    format: date
+    description: "The day the response describes: `asOf`, or today in Vietnam time."
+    example: "2026-12-30"
+  symbol:
+    type: string
+    description: Bond ticker on HNX.
+    example: CII426028
+  termsBasis:
+    type: [string, "null"]
+    enum:
+      - BCB
+      - tạm tính
+      - null
+    description: "Where the coupon terms come from: `BCB` = read from the listing prospectus; `tạm tính` = provisional, built from HNX and VSDC data; `null` = no terms yet, so there is no coupon schedule."
+    example: BCB
+  info:
+    $ref: ./BondInfo.yaml
+  summary:
+    type: [object, "null"]
+    description: Where the bond stands today; `null` without terms.
+    required:
+      - couponType
+      - periodCount
+      - currentPeriod
+      - currentRatePct
+      - nextPaymentDate
+      - nextCouponAmount
+      - nextRecordDate
+      - termsCheck
+      - projectedPeriod
+      - projectedRatePct
+      - projectedCouponAmount
+    properties:
+      couponType:
+        type: string
+        description: Same values as `info.couponType`.
+        example: Thả nổi
+      periodCount:
+        type: integer
+        description: Number of coupon periods.
+        example: 8
+      currentPeriod:
+        type: [integer, "null"]
+        description: Running period.
+        example: 3
+      currentRatePct:
+        type: [number, "null"]
+        description: "Rate of the running period, % per annum. For a floating period it may be a HayInsights estimate: check `rateStatus` of that period in `schedule`. `computed` and `projected` are not official and can differ from the rate VSDC announces later. `null` when not known yet."
+        example: 8.8
+      nextPaymentDate:
+        type: [string, "null"]
+        format: date
+        description: Next payment date.
+        example: "2027-06-17"
+      nextCouponAmount:
+        type: [number, "null"]
+        description: Next coupon, VND per bond.
+        example: 8800
+      nextRecordDate:
+        type: [string, "null"]
+        format: date
+        description: Next record date.
+        example: "2027-06-04"
+      termsCheck:
+        type: string
+        description: "`OK`, or what is inconsistent in the terms."
+        example: OK
+      projectedPeriod:
+        type: [integer, "null"]
+        description: Period with a projected rate.
+        example: 4
+      projectedRatePct:
+        type: [number, "null"]
+        description: Projected rate, % per annum.
+        example: 8.5
+      projectedCouponAmount:
+        type: [number, "null"]
+        description: Projected coupon, VND per bond.
+        example: 8523.288
+  couponSegments:
+    type: array
+    description: Coupon formula by run of periods.
+    items:
+      $ref: ./BondCouponSegment.yaml
+  referenceRates:
+    type: array
+    description: Reference rates of the floating periods.
+    items:
+      type: object
+      description: One reference rate.
+      required:
+        - code
+        - description
+        - banks
+        - termMonths
+        - latestRatePct
+        - latestDate
+      properties:
+        code:
+          type: string
+          description: Code.
+          example: BACABANK_TK12M
+        description:
+          type: string
+          description: Definition in the prospectus, in Vietnamese.
+        banks:
+          type: array
+          description: Banks whose deposit rates are averaged.
+          items:
+            type: string
+        termMonths:
+          type: integer
+          description: Deposit term in months.
+          example: 12
+        latestRatePct:
+          type: [number, "null"]
+          description: Latest value, % per annum.
+          example: 6.6
+        latestDate:
+          type: [string, "null"]
+          format: date
+          description: Date of the latest value.
+          example: "2026-12-30"
+  referenceSeries:
+    type: array
+    description: Daily history of the reference rate.
+    items:
+      type: object
+      description: One day.
+      required:
+        - code
+        - date
+        - ratePct
+        - components
+      properties:
+        code:
+          type: string
+          description: Reference rate.
+          example: BACABANK_TK12M
+        date:
+          type: string
+          format: date
+          description: Day.
+          example: "2024-04-18"
+        ratePct:
+          type: number
+          description: "% per annum."
+          example: 4.6
+        components:
+          type: object
+          description: Rate of each bank, % per annum.
+          additionalProperties:
+            type: number
+  schedule:
+    type: array
+    description: Every coupon period, from the first to maturity.
+    items:
+      $ref: ./BondCouponPeriod.yaml
+  legacySchedule:
+    type: array
+    description: The same periods in the older format, kept for reconciliation. Use `schedule`.
+    items:
+      type: object
+      description: One period.
+      additionalProperties: true
+  daily:
+    type: array
+    description: Daily prices, oldest first. The daily prices endpoint returns more fields.
+    items:
+      type: object
+      description: One session.
+      required:
+        - date
+        - openPrice
+        - highPrice
+        - lowPrice
+        - closePrice
+        - matchedVolume
+        - matchedValue
+        - negotiatedVolume
+        - negotiatedValue
+        - referencePrice
+        - settlementDate
+        - accruedInterest
+        - cleanPrice
+        - ytm
+        - note
+      properties:
+        date:
+          type: string
+          format: date
+          description: Session.
+          example: "2026-12-25"
+        openPrice:
+          type: [number, "null"]
+          description: Open, VND per bond.
+        highPrice:
+          type: [number, "null"]
+          description: High, VND per bond.
+        lowPrice:
+          type: [number, "null"]
+          description: Low, VND per bond.
+        closePrice:
+          type: [number, "null"]
+          description: Close, VND per bond.
+        matchedVolume:
+          type: [number, "null"]
+          description: Bonds matched.
+        matchedValue:
+          type: [number, "null"]
+          description: VND.
+        negotiatedVolume:
+          type: [number, "null"]
+          description: Bonds in negotiated deals.
+        negotiatedValue:
+          type: [number, "null"]
+          description: VND.
+        referencePrice:
+          type: [number, "null"]
+          description: Reference price, VND per bond.
+        settlementDate:
+          type: [string, "null"]
+          format: date
+          description: Settlement date.
+        accruedInterest:
+          type: [number, "null"]
+          description: VND per bond.
+        cleanPrice:
+          type: [number, "null"]
+          description: Clean price, VND per bond.
+        ytm:
+          type: [number, "null"]
+          description: Yield to maturity, decimal fraction per annum.
+        note:
+          type: [string, "null"]
+          description: Remark, in Vietnamese.
+  ticks:
+    type: array
+    description: Every matched trade and negotiated deal stored, oldest first.
+    items:
+      type: object
+      description: One trade.
+      required:
+        - time
+        - price
+        - quantity
+        - kind
+        - side
+        - source
+      properties:
+        time:
+          type: string
+          description: "`YYYY-MM-DD HH:MM:SS`, Vietnam time."
+          example: "2026-12-07 09:00:01"
+        price:
+          type: number
+          description: VND per bond.
+          example: 104300
+        quantity:
+          type: number
+          description: Bonds.
+          example: 100
+        kind:
+          type: string
+          enum:
+            - matched
+            - negotiated
+          description: Type of trade.
+          example: negotiated
+        side:
+          type: [string, "null"]
+          description: "`M` buyer-initiated, `B` seller-initiated; `null` for negotiated deals."
+        source:
+          type: string
+          description: Source, in Vietnamese.
+  checks:
+    type: array
+    description: Cross-checks between HNX, VSDC and the prospectus.
+    items:
+      type: object
+      description: One check.
+      required:
+        - field
+        - result
+        - observed
+        - document
+        - location
+      properties:
+        field:
+          type: string
+          description: What is compared, in Vietnamese.
+        result:
+          type: string
+          description: Outcome, in Vietnamese.
+        observed:
+          type: string
+          description: Value observed, in Vietnamese.
+        document:
+          type: string
+          description: Value in the document, in Vietnamese.
+        location:
+          type: string
+          description: Where, in Vietnamese.
+  holidays:
+    type: array
+    description: Holidays used to build the schedule.
+    items:
+      type: object
+      description: One holiday.
+      required:
+        - date
+        - name
+      properties:
+        date:
+          type: string
+          format: date
+          description: Date.
+          example: "2023-01-01"
+        name:
+          type: string
+          description: Name, in Vietnamese.
+          example: Tết Dương lịch
+  notes:
+    type: array
+    description: Notes on scope, sources and units.
+    items:
+      type: object
+      description: One note.
+      required:
+        - section
+        - text
+      properties:
+        section:
+          type: string
+          description: Topic, in Vietnamese.
+          example: Phạm vi
+        text:
+          type: string
+          description: Text, in Vietnamese.
+  formulaVersion:
+    type: string
+    description: Version of the formulas behind computed figures.
+    example: tpdn-workbook-v14 (bond-math-v10)
+  wasRestated:
+    type: boolean
+    description: "`true` when a source has corrected the notices, terms or prices behind this response after first publishing it."
+    example: false

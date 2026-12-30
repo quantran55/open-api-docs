@@ -1,0 +1,85 @@
+type: object
+description: A run of coupon periods that share one formula.
+required:
+  - id
+  - fromPeriod
+  - toPeriod
+  - rateType
+  - fixedRatePct
+  - referenceRateCode
+  - marginPct
+  - fixingLagBusinessDays
+  - roundingMode
+  - roundingDecimalsPct
+  - capPct
+  - floorPct
+  - effectiveFrom
+  - source
+  - description
+properties:
+  id:
+    type: integer
+    description: Segment number; `schedule[].segmentId` points here.
+    example: 1
+  fromPeriod:
+    type: integer
+    description: First period.
+    example: 1
+  toPeriod:
+    type: integer
+    description: Last period.
+    example: 5
+  rateType:
+    type: string
+    enum:
+      - fixed
+      - floating
+    description: Fixed or floating.
+    example: floating
+  fixedRatePct:
+    type: [number, "null"]
+    description: Fixed rate, % per annum.
+  referenceRateCode:
+    type: [string, "null"]
+    description: Reference rate; see `referenceRates`.
+    example: BACABANK_TK12M
+  marginPct:
+    type: [number, "null"]
+    description: Margin over the reference rate, % per annum.
+    example: 1.9
+  fixingLagBusinessDays:
+    type: [integer, "null"]
+    description: Business days before the period starts on which the reference rate is read.
+    example: 7
+  roundingMode:
+    type: [string, "null"]
+    enum:
+      - up
+      - half_up
+      - none
+      - null
+    description: How the reference rate is rounded.
+    example: none
+  roundingDecimalsPct:
+    type: [integer, "null"]
+    description: Decimals kept when rounding.
+  capPct:
+    type: [number, "null"]
+    description: Cap, % per annum.
+  floorPct:
+    type: [number, "null"]
+    description: Floor, % per annum.
+  effectiveFrom:
+    type: string
+    format: date
+    description: Date the terms apply from.
+    example: "2024-06-17"
+  source:
+    type: string
+    description: Where the prospectus says so, in Vietnamese.
+  description:
+    type: string
+    description: The formula in words, in Vietnamese.
+  stepCondition:
+    type: [string, "null"]
+    description: "Only on a stepped-up margin: the condition for it, in Vietnamese; `null` when there is none."

@@ -1,0 +1,44 @@
+type: object
+description: Corporate bonds listed on HNX on one day.
+required:
+  - asOf
+  - dataUpdatedAt
+  - dataSince
+  - nextUpdateAt
+  - count
+  - wasRestated
+  - items
+properties:
+  asOf:
+    type: string
+    format: date
+    description: "The day the response describes: `asOf`, or today in Vietnam time."
+    example: "2026-12-30"
+  dataUpdatedAt:
+    type: [string, "null"]
+    format: date-time
+    description: Newest `updatedAt` in the list.
+    example: "2026-12-29T14:32:24.701Z"
+  dataSince:
+    type: [string, "null"]
+    format: date
+    description: First day the list is available for `asOf`.
+    example: "2026-12-04"
+  nextUpdateAt:
+    type: [string, "null"]
+    format: date-time
+    description: When the next end-of-day data is expected.
+    example: "2026-12-30T15:00:00.000Z"
+  count:
+    type: integer
+    description: Number of items.
+    example: 1
+  wasRestated:
+    type: boolean
+    description: "`true` when a source has corrected any figure in the list after first publishing it."
+    example: false
+  items:
+    type: array
+    description: One entry per bond.
+    items:
+      $ref: ./BondListItem.yaml

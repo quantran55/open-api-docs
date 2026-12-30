@@ -1,0 +1,149 @@
+get:
+  operationId: vnCorporateBondMatchedTrades
+  tags:
+    - Bonds
+  summary: Corporate bond matched trades
+  description: |
+    Every matched trade of one bond on one day, newest first: time, price, volume, value and
+    which side initiated it.
+
+    `side` is `M` for buyer-initiated and `B` for seller-initiated, after the Vietnamese *mua*
+    and *bán*. `isComplete` tells you whether the trades add up to the volume HNX published.
+
+    Prices are VND per bond and include accrued interest. History starts on 2026-12-07. A day without matched
+    trades returns `trades: []`.
+
+    Source: KBS (matched trades), HNX (matched volume).
+  x-feature-code: macro_data
+  # Fixed page URL: the "Access API" button of the Corporate Bonds page in the HayInsights app links straight here.
+  x-mint:
+    href: /api-reference/bonds/corporate-bond-matched-trades
+  x-api-weight: 2
+  parameters:
+    - name: symbol
+      in: path
+      required: true
+      description: Bond ticker on HNX, case-insensitive.
+      schema:
+        type: string
+        example: CII426028
+    - name: date
+      in: query
+      required: false
+      description: Trading day (`YYYY-MM-DD`), Vietnam time, from 2026-12-07. Omit for the latest day with matched trades.
+      schema:
+        type: string
+        format: date
+        example: "2026-12-25"
+  responses:
+    "200":
+      description: Matched trades of the bond on one day.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/responses/BondTradesResponse.yaml
+          example:
+            success: true
+            statusCode: 200
+            data:
+              symbol: CII426028
+              tradeDate: "2026-12-25"
+              count: 3
+              totalQuantity: 16
+              totalValue: 1517990
+              hnxMatchedVolume: 16
+              isComplete: true
+              trades:
+                - time: "14:13:59"
+                  side: M
+                  sideRaw: B
+                  price: 94800
+                  quantity: 5
+                  value: 474000
+                  cumulativeVolume: 16
+                - time: "13:58:42"
+                  side: M
+                  sideRaw: B
+                  price: 94899
+                  quantity: 10
+                  value: 948990
+                  cumulativeVolume: 11
+                - time: "13:00:00"
+                  side: M
+                  sideRaw: B
+                  price: 95000
+                  quantity: 1
+                  value: 95000
+                  cumulativeVolume: 1
+            meta:
+              source:
+                - KBS (kbbuddywts.kbsec.com.vn) — lịch sử khớp lệnh trong ngày theo mã
+              as_of: "2026-12-25"
+              unit:
+                price: VND_per_bond (đã gồm lãi cộng dồn)
+                quantity: bonds
+                value: VND
+              classification:
+                RAW:
+                  - trades[].time
+                  - trades[].sideRaw
+                  - trades[].price
+                  - trades[].quantity
+                  - trades[].cumulativeVolume
+                DERIVED:
+                  - trades[].side
+                  - trades[].value
+                COMPUTED:
+                  - count
+                  - totalQuantity
+                  - totalValue
+                  - isComplete
+              formula_version:
+                totals: "v1: count / tổng quantity / tổng value của các lần khớp trong ngày"
+                isComplete: "v1: totalQuantity = tổng KL khớp HNX cùng ngày; null khi chưa có số HNX"
+              was_restated: false
+              note: "Từng lần khớp lệnh trong ngày, mới → cũ. Nguồn KBS (bảng giá HNX công khai không có danh sách từng lệnh). side: M = mua chủ động (KBS B), B = bán chủ…"
+              served_from_cache: false
+              cache_expires_at: "2026-12-30T03:13:58.503Z"
+              timestamp: "2026-12-30T03:12:28.503Z"
+    "400":
+      description: An invalid query parameter.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/common/ErrorBody.yaml
+          example:
+            success: false
+            statusCode: 400
+            error:
+              code: INTERNAL_ERROR
+              message:
+                - date must be a valid date
+            meta:
+              error: Bad Request
+              statusCode: 400
+              timestamp: "2026-12-30T03:12:28.000Z"
+    "401":
+      $ref: ../../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../../components/responses/Forbidden.yaml
+    "404":
+      description: No bond with this ticker on HNX.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/common/ErrorBody.yaml
+          example:
+            success: false
+            statusCode: 404
+            error:
+              code: BOND_NOT_FOUND
+              message: Không có trái phiếu niêm yết HNX mã ZZZ999999
+            meta:
+              error: Not Found
+              statusCode: 404
+              timestamp: "2026-12-30T03:12:28.000Z"
+    "429":
+      $ref: ../../components/responses/RateLimited.yaml
+    "500":
+      $ref: ../../components/responses/InternalError.yaml

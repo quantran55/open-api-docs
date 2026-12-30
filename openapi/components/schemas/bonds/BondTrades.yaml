@@ -1,0 +1,83 @@
+type: object
+description: Matched trades of one bond on one day.
+required:
+  - symbol
+  - tradeDate
+  - count
+  - totalQuantity
+  - totalValue
+  - hnxMatchedVolume
+  - isComplete
+  - trades
+properties:
+  symbol:
+    type: string
+    description: Bond ticker on HNX.
+    example: CII426028
+  tradeDate:
+    type: [string, "null"]
+    format: date
+    description: Day of the list; `null` when no such trade has ever been stored for this bond.
+    example: "2026-12-25"
+  count:
+    type: integer
+    description: Number of entries.
+    example: 3
+  totalQuantity:
+    type: number
+    description: Bonds, all entries.
+    example: 16
+  totalValue:
+    type: number
+    description: VND, all entries.
+  hnxMatchedVolume:
+    type: [number, "null"]
+    description: Matched volume published by HNX for the day.
+    example: 16
+  isComplete:
+    type: [boolean, "null"]
+    description: Whether `totalQuantity` equals the HNX total; `null` when HNX has no total for the day yet.
+    example: true
+  trades:
+    type: array
+    description: One entry per matched trade, newest first.
+    items:
+      type: object
+      description: One matched trade.
+      required:
+        - time
+        - side
+        - sideRaw
+        - price
+        - quantity
+        - value
+        - cumulativeVolume
+      properties:
+        time:
+          type: string
+          description: Vietnam time.
+          example: "14:13:59"
+        side:
+          type: [string, "null"]
+          description: "Who initiated the trade: `M` = buyer (mua), `B` = seller (bán)."
+          example: M
+        sideRaw:
+          type: [string, "null"]
+          description: "Code of the source, which reads differently: `B` = buy, `S` = sell. Use `side`."
+          example: B
+        price:
+          type: number
+          description: VND per bond, including accrued interest.
+          example: 94800
+        quantity:
+          type: number
+          description: Bonds.
+          example: 5
+        value:
+          type: number
+          description: VND.
+          example: 474000
+        cumulativeVolume:
+          type: number
+          description: Bonds matched in the session up to and including this trade.
+          example: 16

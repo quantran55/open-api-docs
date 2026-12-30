@@ -96,6 +96,13 @@ const ENDPOINTS = [
   ['equityPrices', '/openapi/v1/market/jp/equities/7203/prices?range=5d'],
   ['equityFinancialStatements', '/openapi/v1/market/jp/equities/7203/financial-statements'],
   ['equityRelatedStocks', '/openapi/v1/market/jp/equities/7203/related-stocks'],
+  // Bonds
+  ['vnCorporateBondList', '/openapi/v1/market/vn/corporate-bonds?symbol=CII426028'],
+  ['vnCorporateBondPriceBoard', '/openapi/v1/market/vn/corporate-bonds/board?date=2026-12-25&symbol=CII426028'],
+  ['vnCorporateBondDetail', '/openapi/v1/market/vn/corporate-bonds/BAB124016/workbook'],
+  ['vnCorporateBondDailyPrices', '/openapi/v1/market/vn/corporate-bonds/CII426028/daily?from=2026-12-24&to=2026-12-25'],
+  ['vnCorporateBondMatchedTrades', '/openapi/v1/market/vn/corporate-bonds/CII426028/trades?date=2026-12-25'],
+  ['vnCorporateBondNegotiatedDeals', '/openapi/v1/market/vn/corporate-bonds/CII426028/deals?date=2026-12-25'],
 ];
 
 const OUT = 'examples';

@@ -1,0 +1,322 @@
+type: object
+description: Terms of the bond. Descriptive texts are in Vietnamese, as in the prospectus.
+required:
+  - symbol
+  - isin
+  - bondName
+  - issueCode
+  - issuerName
+  - issuerTicker
+  - issuerGroup
+  - offeringForm
+  - market
+  - status
+  - tradingStatus
+  - eligibleInvestorsType
+  - call
+  - purpose
+  - debtType
+  - secured
+  - securityDescription
+  - ratingTerms
+  - issueDate
+  - maturityDate
+  - tenorYears
+  - faceValue
+  - issuedVolume
+  - issueValue
+  - outstandingVolume
+  - couponType
+  - couponFormulaText
+  - currentRatePct
+  - appliedRatesText
+  - paymentFrequencyText
+  - dayCountText
+  - lastPaymentDate
+  - nextPaymentDate
+  - lastRecordDate
+  - nextRecordDate
+  - callOption
+  - putOption
+  - conversion
+  - security
+  - rating
+  - eligibleInvestors
+  - priceConvention
+  - settlement
+  - agents
+  - openItems
+  - sources
+  - sourceName
+  - documentType
+  - sourceUrl
+  - couponTerms
+  - couponFrequencyMonths
+  - scheduleAnchorDate
+  - dayCountDenominator
+  - recordDateLagDays
+properties:
+  symbol:
+    type: string
+    description: Bond ticker on HNX.
+    example: CII426028
+  isin:
+    type: [string, "null"]
+    description: ISIN.
+    example: VNBAB1240167
+  bondName:
+    type: [string, "null"]
+    description: Name of the bond.
+    example: BAB201-08C
+  issueCode:
+    type: string
+    description: Code the issuer gave the issue before listing; the HNX ticker when there is none.
+    example: BAB201-08C
+  issuerName:
+    type: [string, "null"]
+    description: Issuer.
+    example: Ngân hàng TMCP Bắc Á (BAC A BANK)
+  issuerTicker:
+    type: [string, "null"]
+    description: Stock ticker of the issuer; `null` when its shares are not listed.
+    example: BAB
+  issuerGroup:
+    type: [string, "null"]
+    description: Industry of the issuer, in Vietnamese.
+    example: Ngân hàng
+  offeringForm:
+    type: string
+    description: "`Công chúng` = public offering."
+    example: Công chúng
+  market:
+    type: string
+    description: Market.
+    example: HNX - Niêm yết
+  status:
+    type: string
+    enum:
+      - Đang lưu hành
+      - Đã đáo hạn
+      - Hủy đăng ký
+    description: "`Đang lưu hành` outstanding, `Đã đáo hạn` matured, `Hủy đăng ký` deregistered."
+    example: Đang lưu hành
+  tradingStatus:
+    type: [string, "null"]
+    description: Trading status as HNX words it.
+    example: Hoạt động
+  eligibleInvestorsType:
+    type: [string, "null"]
+    enum:
+      - Tất cả NĐT
+      - NĐT chuyên nghiệp
+      - null
+    description: "`Tất cả NĐT` = all investors; `NĐT chuyên nghiệp` = professional investors only."
+    example: Tất cả NĐT
+  call:
+    type: object
+    description: Early redemption by the issuer, read from `callOption`.
+    required:
+      - callable
+      - earliestDate
+      - method
+      - pricePct
+    properties:
+      callable:
+        type: [string, "null"]
+        description: "`Có` yes, `Không` no."
+        example: Có
+      earliestDate:
+        type: [string, "null"]
+        format: date
+        description: Earliest redemption date; `null` when the terms give none.
+        example: "2027-06-17"
+      method:
+        type: [string, "null"]
+        description: Whole or part, in Vietnamese.
+        example: Toàn bộ
+      pricePct:
+        type: [number, "null"]
+        description: Redemption price, % of face value.
+        example: 100
+  purpose:
+    type: [string, "null"]
+    description: Use of proceeds, in Vietnamese.
+  debtType:
+    type: [string, "null"]
+    description: Ranking of the debt.
+    example: Nợ thứ cấp (Subordinated / Tier 2)
+  secured:
+    type: [string, "null"]
+    enum:
+      - Có
+      - Có (một phần)
+      - Không
+      - null
+    description: "Whether the bond is secured: `Có` yes, `Có (một phần)` partly, `Không` no."
+    example: Không
+  securityDescription:
+    type: [string, "null"]
+    description: Collateral of a secured bond.
+  ratingTerms:
+    type: object
+    description: Credit rating, read from `rating`.
+    required:
+      - result
+      - agency
+      - date
+    properties:
+      result:
+        type: [string, "null"]
+        description: Grade. `(nhà phát hành)` = the issuer is rated, not the bond; `Không có` = the prospectus says there is no rating.
+        example: A- (nhà phát hành)
+      agency:
+        type: [string, "null"]
+        description: Rating agency.
+        example: FiinRatings
+      date:
+        type: [string, "null"]
+        format: date
+        description: Date of the rating.
+        example: "2024-04-01"
+  issueDate:
+    type: [string, "null"]
+    format: date
+    description: Issue date.
+    example: "2024-06-17"
+  maturityDate:
+    type: [string, "null"]
+    format: date
+    description: Maturity date.
+    example: "2032-06-17"
+  tenorYears:
+    type: [number, "null"]
+    description: Tenor in years.
+    example: 8
+  faceValue:
+    type: [number, "null"]
+    description: Face value, VND.
+    example: 100000
+  issuedVolume:
+    type: [number, "null"]
+    description: Bonds issued.
+    example: 5000000
+  issueValue:
+    type: [number, "null"]
+    description: Issue value, VND.
+    example: 500000000000
+  outstandingVolume:
+    type: [number, "null"]
+    description: Bonds outstanding.
+    example: 5000000
+  couponType:
+    type: string
+    enum:
+      - Cố định
+      - Thả nổi
+      - Hỗn hợp
+      - Chưa khai báo
+    description: "`Cố định` fixed, `Thả nổi` floating, `Hỗn hợp` mixed, `Chưa khai báo` not known yet."
+    example: Thả nổi
+  couponFormulaText:
+    type: string
+    description: Coupon formula in words.
+  currentRatePct:
+    type: [number, "null"]
+    description: Rate of the running period, % per annum.
+    example: 8.8
+  appliedRatesText:
+    type: string
+    description: Rates announced so far.
+  paymentFrequencyText:
+    type: string
+    description: Payment frequency in words.
+  dayCountText:
+    type: string
+    description: Day count. `Thực tế/365` = actual/365.
+    example: Thực tế/365
+  lastPaymentDate:
+    type: [string, "null"]
+    format: date
+    description: Previous payment date.
+    example: "2026-06-17"
+  nextPaymentDate:
+    type: [string, "null"]
+    format: date
+    description: Next payment date.
+    example: "2027-06-17"
+  lastRecordDate:
+    type: [string, "null"]
+    format: date
+    description: Previous record date.
+    example: "2026-06-03"
+  nextRecordDate:
+    type: [string, "null"]
+    format: date
+    description: Next record date.
+    example: "2027-06-04"
+  callOption:
+    type: [string, "null"]
+    description: Issuer call, full wording.
+  putOption:
+    type: [string, "null"]
+    description: Holder put, full wording.
+  conversion:
+    type: [string, "null"]
+    description: Conversion right; `null` when there is none.
+  security:
+    type: [string, "null"]
+    description: Security, full wording.
+  rating:
+    type: [string, "null"]
+    description: Credit rating, full wording.
+  eligibleInvestors:
+    type: [string, "null"]
+    description: Eligible investors, full wording.
+  priceConvention:
+    type: [string, "null"]
+    description: How prices are quoted.
+  settlement:
+    type: [string, "null"]
+    description: Settlement.
+  agents:
+    type: [string, "null"]
+    description: Advisers, agents and depository.
+  openItems:
+    type: string
+    description: Points still estimated or not confirmed; empty when there are none.
+  sources:
+    type: string
+    description: Sections of the documents used.
+  sourceName:
+    type: [string, "null"]
+    description: Source of the terms.
+    example: HNX
+  documentType:
+    type: [string, "null"]
+    description: Type of source document.
+    example: Bản cáo bạch niêm yết
+  sourceUrl:
+    type: [string, "null"]
+    format: uri
+    description: Source document.
+  couponTerms:
+    type: object
+    description: "Coupon terms split into fields: the fixed part (`fixedFrom`, `fixedTo`, `fixedRatePct`), the floating part (`floatingFrom`, `floatingTo`, `referenceBanks`, `referenceTermMonths`, `referenceMethod`), up to two margins (`margin1*`, `margin2*`), `fixingRule` and `note`. A part the bond does not have is `null`."
+    additionalProperties: true
+  couponFrequencyMonths:
+    type: [integer, "null"]
+    description: Months between two coupon payments.
+    example: 12
+  scheduleAnchorDate:
+    type: [string, "null"]
+    format: date
+    description: Date the schedule is counted from.
+    example: "2024-06-17"
+  dayCountDenominator:
+    type: integer
+    description: Days in a year for interest.
+    example: 365
+  recordDateLagDays:
+    type: [integer, "null"]
+    description: Days between record date and payment date used for estimates.
+    example: 11

@@ -1,0 +1,182 @@
+type: object
+description: Session figures of one bond. Prices include accrued interest.
+required:
+  - symbol
+  - tradeDate
+  - fetchedAt
+  - changedAt
+  - isStale
+  - referencePrice
+  - ceilingPrice
+  - floorPrice
+  - bids
+  - asks
+  - lastPrice
+  - lastQuantity
+  - changePct
+  - openPrice
+  - highPrice
+  - lowPrice
+  - closePrice
+  - midPrice
+  - matchedVolume
+  - matchedValue
+  - foreignBuyVolume
+  - foreignSellVolume
+  - hnxYieldPct
+  - statusCodes
+  - bidVolumeTotal
+  - askVolumeTotal
+  - bidPct
+  - negotiated
+  - hnxNegotiatedVolume
+  - hnxNegotiatedValue
+  - negotiatedComplete
+properties:
+  symbol:
+    type: string
+    description: Bond ticker on HNX.
+    example: CII426028
+  tradeDate:
+    type: string
+    format: date
+    description: Session the figures belong to.
+    example: "2026-12-25"
+  fetchedAt:
+    type: string
+    format: date-time
+    description: Last time the board confirmed these figures.
+    example: "2026-12-25T07:45:00.680Z"
+  changedAt:
+    type: string
+    format: date-time
+    description: When the price or the order book last changed.
+    example: "2026-12-25T07:45:00.680Z"
+  isStale:
+    type: boolean
+    description: "`true` when the row is not from the requested day. Its figures then belong to the earlier session in `tradeDate`."
+    example: false
+  referencePrice:
+    type: [number, "null"]
+    description: Reference price, VND per bond.
+    example: 91000
+  ceilingPrice:
+    type: [number, "null"]
+    description: Ceiling price, VND per bond.
+  floorPrice:
+    type: [number, "null"]
+    description: Floor price, VND per bond.
+  bids:
+    type: array
+    description: Three best bids, best first. Matched-order book only.
+    items:
+      $ref: ./BondPriceLevel.yaml
+  asks:
+    type: array
+    description: Three best asks, best first. Matched-order book only.
+    items:
+      $ref: ./BondPriceLevel.yaml
+  lastPrice:
+    type: [number, "null"]
+    description: Last matched price, VND per bond.
+    example: 94800
+  lastQuantity:
+    type: [number, "null"]
+    description: Bonds in the last matched trade.
+    example: 5
+  changePct:
+    type: [number, "null"]
+    description: Change of the price against the reference price, in %, as HNX publishes it.
+    example: 3.8
+  openPrice:
+    type: [number, "null"]
+    description: Open, VND per bond.
+    example: 95000
+  highPrice:
+    type: [number, "null"]
+    description: High, VND per bond.
+    example: 95000
+  lowPrice:
+    type: [number, "null"]
+    description: Low, VND per bond.
+    example: 94800
+  closePrice:
+    type: [number, "null"]
+    description: Close, VND per bond.
+    example: 94800
+  midPrice:
+    type: [number, "null"]
+    description: Average price on the HNX board, VND per bond.
+    example: 94900
+  matchedVolume:
+    type: [number, "null"]
+    description: Bonds matched since the open.
+    example: 16
+  matchedValue:
+    type: [number, "null"]
+    description: Value matched since the open, VND.
+    example: 1518000
+  foreignBuyVolume:
+    type: [number, "null"]
+    description: Bonds bought by foreign investors.
+  foreignSellVolume:
+    type: [number, "null"]
+    description: Bonds sold by foreign investors.
+  hnxYieldPct:
+    type: [number, "null"]
+    description: Yield published by HNX, in % per annum.
+    example: 10.7222
+  statusCodes:
+    type: object
+    description: Raw status codes of the HNX board.
+    additionalProperties:
+      type: string
+  bidVolumeTotal:
+    type: number
+    description: Sum of the three bid quantities.
+    example: 1300
+  askVolumeTotal:
+    type: number
+    description: Sum of the three ask quantities.
+    example: 4785
+  bidPct:
+    type: [number, "null"]
+    description: Bid share of the two totals, in %; `null` when the book is empty.
+    example: 21.36
+  negotiated:
+    type: [object, "null"]
+    description: Negotiated (put-through) deals of the day, added up from the board; `null` when there are none.
+    required:
+      - count
+      - totalQuantity
+      - totalValue
+      - lastDealTime
+    properties:
+      count:
+        type: integer
+        description: Number of deals.
+        example: 3
+      totalQuantity:
+        type: number
+        description: Bonds.
+        example: 354000
+      totalValue:
+        type: number
+        description: VND.
+        example: 40020000000
+      lastDealTime:
+        type: string
+        description: Time of the last deal, Vietnam time.
+        example: "14:25:30"
+  hnxNegotiatedVolume:
+    type: [number, "null"]
+    description: Official end-of-day negotiated volume; `null` until HNX publishes it (about 18:00 Vietnam time).
+    example: 354000
+  hnxNegotiatedValue:
+    type: [number, "null"]
+    description: Official end-of-day negotiated value, VND.
+    example: 40020000000
+  negotiatedComplete:
+    type: [boolean, "null"]
+    description: Whether `negotiated` adds up to `hnxNegotiatedVolume`; `null` before HNX publishes it.
+    example: true

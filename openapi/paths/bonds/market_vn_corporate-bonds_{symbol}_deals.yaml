@@ -1,0 +1,141 @@
+get:
+  operationId: vnCorporateBondNegotiatedDeals
+  tags:
+    - Bonds
+  summary: Corporate bond negotiated deals
+  description: |
+    Every negotiated (put-through) deal of one bond on one day, oldest first, with the totals
+    and the average price.
+
+    The two parties agree the price between themselves, so do not read it as the market price.
+    `isComplete` tells you whether the deals add up to the volume HNX published.
+
+    Prices are VND per bond. History starts on 2026-12-07. A day without deals returns
+    `deals: []`.
+
+    Source: HNX. `meta.terms_notice` carries the HNX terms of use; check them before you republish
+    these figures.
+  x-feature-code: macro_data
+  # Fixed page URL: the "Access API" button of the Corporate Bonds page in the HayInsights app links straight here.
+  x-mint:
+    href: /api-reference/bonds/corporate-bond-negotiated-deals
+  x-api-weight: 2
+  parameters:
+    - name: symbol
+      in: path
+      required: true
+      description: Bond ticker on HNX, case-insensitive.
+      schema:
+        type: string
+        example: CII426028
+    - name: date
+      in: query
+      required: false
+      description: Trading day (`YYYY-MM-DD`), Vietnam time, from 2026-12-07. Omit for the latest day with negotiated deals.
+      schema:
+        type: string
+        format: date
+        example: "2026-12-25"
+  responses:
+    "200":
+      description: Negotiated deals of the bond on one day.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/responses/BondDealsResponse.yaml
+          example:
+            success: true
+            statusCode: 200
+            data:
+              symbol: CII426028
+              tradeDate: "2026-12-25"
+              count: 3
+              totalQuantity: 354000
+              totalValue: 40020000000
+              averagePrice: 113050.847
+              hnxNegotiatedVolume: 354000
+              isComplete: true
+              deals:
+                - time: "14:08:25"
+                  price: 130000
+                  quantity: 10000
+                  value: 1300000000
+                - time: "14:08:56"
+                  price: 130000
+                  quantity: 144000
+                  value: 18720000000
+                - time: "14:25:30"
+                  price: 100000
+                  quantity: 200000
+                  value: 20000000000
+            meta:
+              source:
+                - HNX — bảng giá trực tuyến (banggia.hnx.vn), tab Trái phiếu doanh nghiệp và giao dịch thỏa thuận
+              as_of: "2026-12-25"
+              unit:
+                price: VND_per_bond
+                quantity: bonds
+                value: VND
+                time: HH:MM:SS Asia/Ho_Chi_Minh
+              classification:
+                RAW:
+                  - time
+                  - quantity
+                DERIVED:
+                  - price
+                  - value
+                COMPUTED:
+                  - count
+                  - totalQuantity
+                  - totalValue
+                  - averagePrice
+              formula_version:
+                totals: "v1: count / tổng quantity / tổng value của giao dịch thỏa thuận trong ngày"
+                averagePrice: "v1: totalValue / totalQuantity"
+              was_restated: false
+              note: HNX chỉ hiện giao dịch thỏa thuận của ngày hiện tại; ngày collector không chạy thì không có.
+              terms_notice: Số liệu giao dịch và hồ sơ trái phiếu lấy từ hnx.vn. HNX yêu cầu liên hệ Sở trước khi phát hành lại thông tin từ website.
+              served_from_cache: false
+              cache_expires_at: "2026-12-30T03:13:58.525Z"
+              timestamp: "2026-12-30T03:12:28.525Z"
+    "400":
+      description: An invalid query parameter.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/common/ErrorBody.yaml
+          example:
+            success: false
+            statusCode: 400
+            error:
+              code: INTERNAL_ERROR
+              message:
+                - date must be a valid date
+            meta:
+              error: Bad Request
+              statusCode: 400
+              timestamp: "2026-12-30T03:12:28.000Z"
+    "401":
+      $ref: ../../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../../components/responses/Forbidden.yaml
+    "404":
+      description: No bond with this ticker on HNX.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/common/ErrorBody.yaml
+          example:
+            success: false
+            statusCode: 404
+            error:
+              code: BOND_NOT_FOUND
+              message: Không có trái phiếu niêm yết HNX mã ZZZ999999
+            meta:
+              error: Not Found
+              statusCode: 404
+              timestamp: "2026-12-30T03:12:28.000Z"
+    "429":
+      $ref: ../../components/responses/RateLimited.yaml
+    "500":
+      $ref: ../../components/responses/InternalError.yaml

@@ -1,0 +1,14 @@
+type: object
+description: One price level of the order book.
+required:
+  - price
+  - quantity
+properties:
+  price:
+    type: [number, "null"]
+    description: VND per bond.
+    example: 86900
+  quantity:
+    type: [number, "null"]
+    description: Bonds waiting at this price.
+    example: 1000

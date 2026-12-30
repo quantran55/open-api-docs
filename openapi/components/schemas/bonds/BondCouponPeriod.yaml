@@ -1,0 +1,211 @@
+type: object
+description: One coupon period.
+required:
+  - period
+  - accrualStart
+  - accrualEnd
+  - paymentDate
+  - accrualDays
+  - segmentId
+  - rateType
+  - fixingDate
+  - referenceRatePct
+  - referenceAsOfDate
+  - rateFormulaPct
+  - rateAnnouncedPct
+  - rateAppliedPct
+  - rateDiffPct
+  - rateStatus
+  - couponAmount
+  - principalAmount
+  - recordDate
+  - recordDateStatus
+  - periodStatus
+  - flags
+  - rateSource
+  - remainingPeriods
+  - paymentContent
+  - marginPct
+  - referenceRateRoundedPct
+  - referenceDetail
+  - noticeUrl
+  - periodStatusText
+  - announced
+  - officialCouponPct
+  - publisher
+  - publisherOrg
+  - publisherUrl
+  - selfComputedNote
+properties:
+  period:
+    type: integer
+    description: Period number, from 1.
+    example: 2
+  accrualStart:
+    type: string
+    format: date
+    description: First day of the period.
+    example: "2025-06-17"
+  accrualEnd:
+    type: string
+    format: date
+    description: End of the period, exclusive.
+    example: "2026-06-17"
+  paymentDate:
+    type: string
+    format: date
+    description: Payment date.
+    example: "2026-06-17"
+  accrualDays:
+    type: integer
+    description: Days in the period.
+    example: 365
+  segmentId:
+    type: [integer, "null"]
+    description: Coupon segment the period belongs to.
+    example: 1
+  rateType:
+    type: [string, "null"]
+    enum:
+      - fixed
+      - floating
+      - null
+    description: Fixed or floating.
+    example: floating
+  fixingDate:
+    type: [string, "null"]
+    format: date
+    description: Day the reference rate is read.
+    example: "2025-06-06"
+  referenceRatePct:
+    type: [number, "null"]
+    description: Reference rate used, % per annum.
+    example: 5.7
+  referenceAsOfDate:
+    type: [string, "null"]
+    format: date
+    description: Date of that reference rate.
+    example: "2025-06-06"
+  rateFormulaPct:
+    type: [number, "null"]
+    description: Rate from the formula, % per annum.
+    example: 7.6
+  rateAnnouncedPct:
+    type: [number, "null"]
+    description: Rate announced through VSDC, % per annum; `null` until announced.
+    example: 7.7
+  rateAppliedPct:
+    type: [number, "null"]
+    description: "Rate behind `couponAmount`, % per annum: announced, else stated in the terms, else the formula. Read it together with `rateStatus`."
+    example: 7.7
+  rateDiffPct:
+    type: [number, "null"]
+    description: Announced rate minus formula rate, in percentage points.
+    example: 0.1
+  rateStatus:
+    type: string
+    enum:
+      - announced
+      - stated
+      - computed
+      - projected
+      - pending
+    description: "`announced` by VSDC; `stated` in the terms; `computed` by HayInsights from a fixed rate or the reference rate on the fixing date; `projected` from the latest reference rate because the fixing date has not come; `pending` = no rate yet."
+    example: announced
+  couponAmount:
+    type: [number, "null"]
+    description: Coupon, VND per bond.
+    example: 7700
+  principalAmount:
+    type: number
+    description: Principal repaid with this payment, VND per bond.
+    example: 0
+  recordDate:
+    type: string
+    format: date
+    description: Record date.
+    example: "2026-06-03"
+  recordDateStatus:
+    type: string
+    enum:
+      - announced
+      - estimated
+    description: Announced by VSDC or estimated by HayInsights.
+    example: announced
+  periodStatus:
+    type: string
+    enum:
+      - paid
+      - running
+      - upcoming
+    description: "`paid` = the payment date has passed."
+    example: paid
+  flags:
+    type: array
+    description: "`RATE_MISMATCH` when the announced rate differs from the formula rate."
+    items:
+      type: string
+  rateSource:
+    type: string
+    description: Where the rate comes from, in Vietnamese.
+    example: VSDC 7.7%
+  remainingPeriods:
+    type: integer
+    description: Periods left after this one.
+    example: 6
+  paymentContent:
+    type: string
+    enum:
+      - Lãi
+      - Lãi + gốc
+      - Lãi + gốc (đáo hạn)
+    description: "What is paid: `Lãi` interest, `Lãi + gốc` interest and principal, `Lãi + gốc (đáo hạn)` interest and principal at maturity."
+    example: Lãi
+  marginPct:
+    type: [number, "null"]
+    description: Margin of a floating period, % per annum.
+    example: 1.9
+  referenceRateRoundedPct:
+    type: [number, "null"]
+    description: Reference rate after rounding, % per annum.
+    example: 5.7
+  referenceDetail:
+    type: [string, "null"]
+    description: Rate of each reference bank.
+    example: BAB(5.7%)
+  noticeUrl:
+    type: [string, "null"]
+    format: uri
+    description: VSDC notice for the period.
+    example: https://vsdc.vn/vi/ad/196049
+  periodStatusText:
+    type: string
+    description: Status in Vietnamese.
+    example: Đã thanh toán
+  announced:
+    type: boolean
+    description: Whether VSDC has published a notice for the period.
+    example: true
+  officialCouponPct:
+    type: [number, "null"]
+    description: "Official rate only, % per annum: VSDC, or the prospectus. `null` when the rate is computed or projected."
+    example: 7.7
+  publisher:
+    type: [string, "null"]
+    enum:
+      - VSDC
+      - TCPH
+      - null
+    description: "Who published the official rate: `VSDC`, or `TCPH` for the issuer."
+    example: VSDC
+  publisherOrg:
+    type: [string, "null"]
+    description: Name of the publisher.
+  publisherUrl:
+    type: [string, "null"]
+    format: uri
+    description: Document of the official rate.
+    example: https://vsdc.vn/vi/ad/196049
+  selfComputedNote:
+    type: [string, "null"]
+    description: Remark on a rate computed by HayInsights, in Vietnamese; otherwise `null`.

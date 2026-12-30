@@ -1,0 +1,125 @@
+type: object
+description: One trading session. Prices are VND per bond and include accrued interest.
+required:
+  - date
+  - referencePrice
+  - openPrice
+  - highPrice
+  - lowPrice
+  - closePrice
+  - matchedVolume
+  - matchedValue
+  - negotiatedVolume
+  - negotiatedValue
+  - totalVolume
+  - totalValue
+  - matchedVwap
+  - negotiatedAvgPrice
+  - foreignBuyVolume
+  - foreignSellVolume
+  - settlementDate
+  - accruedInterest
+  - cleanPrice
+  - ytm
+  - flag
+  - notes
+  - knowledgeAt
+  - wasRestated
+properties:
+  date:
+    type: string
+    format: date
+    description: Session.
+    example: "2026-12-25"
+  referencePrice:
+    type: [number, "null"]
+    description: Reference price, VND per bond.
+    example: 91000
+  openPrice:
+    type: [number, "null"]
+    description: Open, VND per bond.
+    example: 95000
+  highPrice:
+    type: [number, "null"]
+    description: High, VND per bond.
+    example: 95000
+  lowPrice:
+    type: [number, "null"]
+    description: Low, VND per bond.
+    example: 94800
+  closePrice:
+    type: [number, "null"]
+    description: Close; `null` on a session without matched trades, VND per bond.
+    example: 94800
+  matchedVolume:
+    type: [number, "null"]
+    description: Bonds matched.
+    example: 16
+  matchedValue:
+    type: [number, "null"]
+    description: Matched value, VND.
+    example: 1517990
+  negotiatedVolume:
+    type: [number, "null"]
+    description: Bonds traded in negotiated deals.
+    example: 354000
+  negotiatedValue:
+    type: [number, "null"]
+    description: Negotiated value, VND.
+    example: 40020000000
+  totalVolume:
+    type: [number, "null"]
+    description: Matched plus negotiated volume.
+    example: 354016
+  totalValue:
+    type: [number, "null"]
+    description: Matched plus negotiated value, VND.
+    example: 40021517990
+  matchedVwap:
+    type: [number, "null"]
+    description: Average matched price, weighted by volume, VND per bond.
+    example: 94874.375
+  negotiatedAvgPrice:
+    type: [number, "null"]
+    description: Average negotiated price, weighted by volume, VND per bond.
+    example: 113050.847
+  foreignBuyVolume:
+    type: [number, "null"]
+    description: Bonds bought by foreign investors.
+  foreignSellVolume:
+    type: [number, "null"]
+    description: Bonds sold by foreign investors.
+  settlementDate:
+    type: [string, "null"]
+    format: date
+    description: Settlement date (T+1) used for accrued interest.
+    example: "2026-12-28"
+  accruedInterest:
+    type: [number, "null"]
+    description: Accrued interest at settlement, VND per bond. Negative when the trade settles after the record date.
+    example: 82.192
+  cleanPrice:
+    type: [number, "null"]
+    description: "`closePrice` minus `accruedInterest`, VND per bond."
+    example: 94717.808
+  ytm:
+    type: [number, "null"]
+    description: "Yield to maturity as a **decimal fraction** per annum: `0.100005` is 10.0005%. `null` without a matched price, without terms, or when the price is more than 10% away from face value."
+    example: 0.100005
+  flag:
+    type: [string, "null"]
+    description: Remark on the valuation, in Vietnamese; `null` when there is none.
+  notes:
+    type: array
+    description: Remarks on the source figures, in Vietnamese.
+    items:
+      type: string
+  knowledgeAt:
+    type: string
+    format: date-time
+    description: When HayInsights stored this version of the session. `asOf` compares against it.
+    example: "2026-12-25T14:02:24.865Z"
+  wasRestated:
+    type: boolean
+    description: "`true` when a source has corrected this session after first publishing it."
+    example: false

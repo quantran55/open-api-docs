@@ -3,6 +3,26 @@ title: "Changelog"
 description: "Notable changes to the HayInsights Open API."
 ---
 
+<Update label="0.10.0" description="2026-12-30">
+  **Vietnam corporate bonds.**
+
+  **Added**
+
+  - **Bonds · Corporate bond list** — `GET /market/vn/corporate-bonds`: every corporate bond
+    listed on HNX, with issuer, maturity, next coupon dates and latest close.
+  - **Bonds · Price board** — `GET /market/vn/corporate-bonds/board`: all bonds in one call,
+    for the running session or a past day.
+  - **Bonds · Bond detail** — `GET /market/vn/corporate-bonds/{symbol}/workbook`: terms,
+    coupon formula and the full coupon schedule, with official and computed rates kept apart.
+  - **Bonds · Daily prices** — `GET /market/vn/corporate-bonds/{symbol}/daily`: matched and
+    negotiated trading, accrued interest, clean price and yield to maturity.
+  - **Bonds · Matched trades** — `GET /market/vn/corporate-bonds/{symbol}/trades`.
+  - **Bonds · Negotiated deals** — `GET /market/vn/corporate-bonds/{symbol}/deals`.
+
+  Sources: HNX, VSDC, listing prospectuses, KBS and WiFeed. Gated by `macro_data`; costs 3
+  weight per call, or 2 for matched trades and negotiated deals.
+</Update>
+
 <Update label="0.9.0" description="2026-12-25">
   **Vietnam retail sales.**
 

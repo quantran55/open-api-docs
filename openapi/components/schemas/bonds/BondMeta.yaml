@@ -1,0 +1,71 @@
+description: |
+  Response metadata for corporate bonds. On top of `timestamp`, it says where the
+  numbers came from, their units, and how fresh the response is. A key that does not apply
+  to the endpoint is left out.
+allOf:
+  - $ref: ../common/Meta.yaml
+  - type: object
+    properties:
+      source:
+        type: array
+        description: Data providers, in Vietnamese.
+        items:
+          type: string
+      as_of:
+        type: [string, "null"]
+        description: Date or time the figures refer to.
+        example: "2026-12-25"
+      data_updated_at:
+        type: [string, "null"]
+        format: date-time
+        description: "Bond list only: same as `data.dataUpdatedAt`."
+        example: "2026-12-29T14:32:24.701Z"
+      trade_date:
+        type: string
+        format: date
+        description: "Price board only: same as `data.tradeDate`."
+        example: "2026-12-25"
+      unit:
+        type: object
+        description: Unit of each group of fields. `decimal_per_annum` is a fraction (`0.1` = 10%), `percent_per_annum` a percentage.
+        additionalProperties: true
+      classification:
+        type: object
+        description: Which fields are `RAW` (as published), `DERIVED` (converted from the source) and `COMPUTED` (calculated by HayInsights).
+        additionalProperties: true
+      formula_version:
+        type: object
+        description: Version of the formula behind computed fields.
+        additionalProperties: true
+      parser_version:
+        type: array
+        description: "Bond list only: version of the source parsers."
+        items:
+          type: string
+      terms_basis:
+        type: [string, "null"]
+        enum:
+          - BCB
+          - tạm tính
+          - null
+        description: "Where the coupon terms come from: `BCB` = read from the listing prospectus; `tạm tính` = provisional, built from HNX and VSDC data; `null` = no terms yet, so there is no coupon schedule."
+        example: BCB
+      was_restated:
+        type: boolean
+        description: "`true` when a source has corrected a figure in this response after first publishing it."
+        example: false
+      note:
+        type: string
+        description: Remark on the source, in Vietnamese.
+      terms_notice:
+        type: string
+        description: "Terms of use of the HNX website, in Vietnamese: HNX asks to be contacted before information from its website is republished."
+      served_from_cache:
+        type: boolean
+        description: Whether the response was served from cache.
+        example: false
+      cache_expires_at:
+        type: [string, "null"]
+        format: date-time
+        description: When the cached copy expires.
+        example: "2026-12-30T09:12:27.764Z"

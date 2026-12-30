@@ -1,0 +1,189 @@
+get:
+  operationId: vnCorporateBondList
+  tags:
+    - Bonds
+  summary: Corporate bond list
+  description: |
+    Every corporate bond listed on the Hanoi Stock Exchange (HNX), one entry each: issuer,
+    ISIN, face value, maturity, coupon frequency, next payment and record dates, and the latest
+    closing price. Start here to find a ticker.
+
+    `termsBasis` says how far to trust the coupon dates: `BCB` comes from the listing
+    prospectus, `tạm tính` is provisional, `null` means the terms are not known yet.
+
+    `couponRatePct` is the rate HNX displays, which is often still that of the previous
+    period. For the current rate, call the bond detail endpoint and read
+    `summary.currentRatePct`.
+
+    Prices are VND per bond and include accrued interest. Data is updated after each session. Pass `asOf` to get the
+    list as it was known on a past day, from 2026-12-04.
+
+    Source: HNX, VSDC and listing prospectuses. `meta.terms_notice` carries the HNX terms of use; check them before you republish
+    these figures.
+  x-feature-code: macro_data
+  # Fixed page URL: the "Access API" button of the Corporate Bonds page in the HayInsights app links straight here.
+  x-mint:
+    href: /api-reference/bonds/corporate-bond-list
+  x-api-weight: 3
+  parameters:
+    - name: asOf
+      in: query
+      required: false
+      description: "Point-in-time date (`YYYY-MM-DD`): return only what was known by the end of that day in Vietnam time (UTC+7). Not after today. Omit for the latest data."
+      schema:
+        type: string
+        format: date
+        example: "2026-12-25"
+    - name: symbol
+      in: query
+      required: false
+      description: "Only these bonds: one or more tickers separated by commas, case-insensitive. Unknown tickers are skipped. Omit for all."
+      schema:
+        type: string
+        example: CII426028
+    - name: includeDelisted
+      in: query
+      required: false
+      description: "`true` to include bonds that have left the exchange."
+      schema:
+        type: string
+        enum:
+          - "true"
+          - "false"
+        example: "false"
+  responses:
+    "200":
+      description: The bond list. The example is filtered to one ticker.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/responses/BondListResponse.yaml
+          example:
+            success: true
+            statusCode: 200
+            data:
+              asOf: "2026-12-30"
+              dataUpdatedAt: "2026-12-29T14:32:24.701Z"
+              dataSince: "2026-12-04"
+              nextUpdateAt: "2026-12-30T15:00:00.000Z"
+              count: 1
+              wasRestated: true
+              items:
+                - symbol: CII426028
+                  issuerName: CTCP Đầu tư Hạ tầng Kỹ Thuật Thành phố Hồ Chí Minh
+                  issuerNameEn: Ho Chi Minh City Infrastructure Investment Joint Stock Company
+                  isin: VNCII4260283
+                  bondName: CII425002
+                  issueDate: "2026-06-25"
+                  maturityDate: "2041-06-25"
+                  firstTradingDate: "2026-09-15"
+                  faceValue: 100000
+                  listedVolume: 25000000
+                  outstandingVolume: 25000000
+                  couponRatePct: 10
+                  couponFrequencyMonths: 3
+                  termsBasis: BCB
+                  nextPaymentDate: "2027-03-25"
+                  nextRecordDate: "2027-03-10"
+                  nextRecordStatus: ước tính
+                  lastTradeDate: "2026-12-29"
+                  lastClosePrice: 86000
+                  lastCloseDate: "2026-12-29"
+                  tradingStatus: Hoạt động
+                  prospectusUrl: https://owa.hnx.vn/ftp///cims/2026/9_W2/000000016846018_01_BCB_CII_compressed.pdf
+                  updatedAt: "2026-12-29T14:32:24.701Z"
+                  delistedAt: null
+                  delistReason: null
+            meta:
+              source:
+                - HNX (hnx.vn) — Danh sách chứng khoán niêm yết, Hồ sơ chứng khoán, Số liệu giao dịch
+                - VSDC (vsdc.vn) — thông báo đăng ký trái phiếu và thanh toán lãi
+                - Bản cáo bạch — điều khoản đọc tay
+                - "VNSC — lịch ngày giao dịch (đã trừ lễ, nghỉ bù), collector lưu Redis: ngày của nextUpdateAt"
+              as_of: "2026-12-30"
+              data_updated_at: "2026-12-29T14:32:24.701Z"
+              unit:
+                price: VND_per_bond
+                faceValue: VND
+                volume: bonds
+                couponRatePct: percent_per_annum
+              classification:
+                RAW:
+                  - symbol
+                  - issuerName
+                  - issuerNameEn
+                  - isin
+                  - bondName
+                  - couponRatePct
+                  - listedVolume
+                  - outstandingVolume
+                  - tradingStatus
+                  - prospectusUrl
+                DERIVED:
+                  - issueDate
+                  - maturityDate
+                  - firstTradingDate
+                  - faceValue
+                  - lastClosePrice
+                  - lastCloseDate
+                  - lastTradeDate
+                  - updatedAt
+                  - delistedAt
+                  - delistReason
+                COMPUTED:
+                  - couponFrequencyMonths
+                  - termsBasis
+                  - nextPaymentDate
+                  - nextRecordDate
+                  - nextRecordStatus
+              formula_version:
+                schedule: "bond-math-v10: kỳ từ ngày phát hành theo couponFrequencyMonths, ratePct / couponAmount chỉ số chính thức (VSDC công bố → BCB), chưa có → null; estimat…"
+              was_restated: true
+              parser_version:
+                - hnx-bond-v2
+                - vsdc-v3
+              terms_notice: Số liệu giao dịch và hồ sơ trái phiếu lấy từ hnx.vn. HNX yêu cầu liên hệ Sở trước khi phát hành lại thông tin từ website.
+              served_from_cache: false
+              cache_expires_at: "2026-12-30T09:12:27.764Z"
+              timestamp: "2026-12-30T03:12:27.764Z"
+    "400":
+      description: An invalid query parameter.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/common/ErrorBody.yaml
+          example:
+            success: false
+            statusCode: 400
+            error:
+              code: INTERNAL_ERROR
+              message:
+                - asOf must not be after today (Asia/Ho_Chi_Minh)
+            meta:
+              error: Bad Request
+              statusCode: 400
+              timestamp: "2026-12-30T03:12:28.000Z"
+    "401":
+      $ref: ../../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../../components/responses/Forbidden.yaml
+    "404":
+      description: The list has no data yet on the `asOf` day.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/common/ErrorBody.yaml
+          example:
+            success: false
+            statusCode: 404
+            error:
+              code: BOND_NOT_FOUND
+              message: Hệ thống chưa có dữ liệu TPDN tại 2026-12-01
+            meta:
+              error: Not Found
+              statusCode: 404
+              timestamp: "2026-12-30T03:12:28.000Z"
+    "429":
+      $ref: ../../components/responses/RateLimited.yaml
+    "500":
+      $ref: ../../components/responses/InternalError.yaml

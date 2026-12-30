@@ -1,0 +1,27 @@
+type: object
+description: Price board of all bonds for one day.
+required:
+  - tradeDate
+  - dataUpdatedAt
+  - count
+  - items
+properties:
+  tradeDate:
+    type: string
+    format: date
+    description: Trading day of the board.
+    example: "2026-12-25"
+  dataUpdatedAt:
+    type: [string, "null"]
+    format: date-time
+    description: Last time any row was confirmed.
+    example: "2026-12-25T07:45:00.680Z"
+  count:
+    type: integer
+    description: Number of items.
+    example: 1
+  items:
+    type: array
+    description: One entry per bond.
+    items:
+      $ref: ./BondBoardItem.yaml

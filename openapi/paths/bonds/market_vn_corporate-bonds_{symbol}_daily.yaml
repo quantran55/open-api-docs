@@ -1,0 +1,210 @@
+get:
+  operationId: vnCorporateBondDailyPrices
+  tags:
+    - Bonds
+  summary: Corporate bond daily prices
+  description: |
+    Daily prices of one bond, one entry per session, oldest first: matched open, high, low and
+    close, matched and negotiated volume and value, accrued interest, clean price and yield to
+    maturity.
+
+    Prices are VND per bond and include accrued interest. Open, high, low and close come from matched
+    trades only, so they are `null`, never 0, on a session that had none. Negotiated prices are
+    agreed between two parties and can be far from the matched price.
+
+    `accruedInterest`, `cleanPrice` and `ytm` are computed by HayInsights and are `null` when
+    the terms are not known. `ytm` is also `null` when the price is more than 10% away from
+    face value; `flag` then says so. `ytm` is a decimal fraction: `0.1` is 10%.
+
+    History starts on 2026-09-03.
+
+    Source: HNX. `meta.terms_notice` carries the HNX terms of use; check them before you republish
+    these figures.
+  x-feature-code: macro_data
+  # Fixed page URL: the "Access API" button of the Corporate Bonds page in the HayInsights app links straight here.
+  x-mint:
+    href: /api-reference/bonds/corporate-bond-daily-prices
+  x-api-weight: 3
+  parameters:
+    - name: symbol
+      in: path
+      required: true
+      description: Bond ticker on HNX, case-insensitive.
+      schema:
+        type: string
+        example: CII426028
+    - name: from
+      in: query
+      required: false
+      description: First session (`YYYY-MM-DD`), inclusive. Omit for the start of the history.
+      schema:
+        type: string
+        format: date
+        example: "2026-12-24"
+    - name: to
+      in: query
+      required: false
+      description: Last session (`YYYY-MM-DD`), inclusive. Omit for the latest.
+      schema:
+        type: string
+        format: date
+        example: "2026-12-25"
+    - name: asOf
+      in: query
+      required: false
+      description: "Point-in-time date (`YYYY-MM-DD`): return only what was known by the end of that day in Vietnam time (UTC+7). Not after today. Omit for the latest data."
+      schema:
+        type: string
+        format: date
+        example: "2026-12-25"
+  responses:
+    "200":
+      description: Daily prices of the bond.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/responses/BondDailyPricesResponse.yaml
+          example:
+            success: true
+            statusCode: 200
+            data:
+              asOf: "2026-12-30"
+              symbol: CII426028
+              termsBasis: BCB
+              latestDate: "2026-12-25"
+              wasRestated: false
+              points:
+                - date: "2026-12-24"
+                  referencePrice: 92800
+                  openPrice: 92800
+                  highPrice: 95400
+                  lowPrice: 89000
+                  closePrice: 91000
+                  matchedVolume: 15315
+                  matchedValue: 1391054523
+                  negotiatedVolume: 354630
+                  negotiatedValue: 40083000000
+                  totalVolume: 369945
+                  totalValue: 41474054523
+                  matchedVwap: 90829.548
+                  negotiatedAvgPrice: 113027.663
+                  foreignBuyVolume: 8352
+                  foreignSellVolume: 1
+                  settlementDate: "2026-12-25"
+                  accruedInterest: 0
+                  cleanPrice: 91000
+                  ytm: 0.10555
+                  flag: null
+                  notes: []
+                  knowledgeAt: "2026-12-24T12:32:24.892Z"
+                  wasRestated: false
+                - date: "2026-12-25"
+                  referencePrice: 91000
+                  openPrice: 95000
+                  highPrice: 95000
+                  lowPrice: 94800
+                  closePrice: 94800
+                  matchedVolume: 16
+                  matchedValue: 1517990
+                  negotiatedVolume: 354000
+                  negotiatedValue: 40020000000
+                  totalVolume: 354016
+                  totalValue: 40021517990
+                  matchedVwap: 94874.375
+                  negotiatedAvgPrice: 113050.847
+                  foreignBuyVolume: null
+                  foreignSellVolume: null
+                  settlementDate: "2026-12-28"
+                  accruedInterest: 82.192
+                  cleanPrice: 94717.808
+                  ytm: 0.100005
+                  flag: null
+                  notes: []
+                  knowledgeAt: "2026-12-25T14:02:24.865Z"
+                  wasRestated: false
+            meta:
+              source:
+                - HNX (hnx.vn) — Danh sách chứng khoán niêm yết, Hồ sơ chứng khoán, Số liệu giao dịch
+              as_of: "2026-12-25"
+              unit:
+                price: VND_per_bond (đã gồm lãi cộng dồn)
+                value: VND
+                volume: bonds
+                accruedInterest: VND_per_bond
+                ytm: decimal_per_annum
+              classification:
+                RAW:
+                  - matchedVolume
+                  - negotiatedVolume
+                  - totalVolume
+                  - foreignBuyVolume
+                  - foreignSellVolume
+                DERIVED:
+                  - referencePrice
+                  - openPrice
+                  - highPrice
+                  - lowPrice
+                  - closePrice
+                  - matchedValue
+                  - negotiatedValue
+                  - totalValue
+                COMPUTED:
+                  - matchedVwap
+                  - negotiatedAvgPrice
+                  - settlementDate
+                  - accruedInterest
+                  - cleanPrice
+                  - ytm
+                  - flag
+              formula_version:
+                schedule: "bond-math-v10: kỳ từ ngày phát hành theo couponFrequencyMonths, ratePct / couponAmount chỉ số chính thức (VSDC công bố → BCB), chưa có → null; estimat…"
+                accruedInterest: "bond-math-v10: mệnh giá × lãi suất kỳ × ngày/365, âm khi thanh toán sau ngày chốt"
+                cleanPrice: "bond-math-v10: closePrice − accruedInterest"
+                ytm: "bond-math-v10: ghép lãi năm, Thực tế/365, Brent; bỏ qua giá lệch > 10% mệnh giá; kỳ chờ giả định giữ mức dự phóng (thả nổi) / kỳ trước / lãi suất tạm…"
+              terms_basis: BCB
+              was_restated: false
+              terms_notice: Số liệu giao dịch và hồ sơ trái phiếu lấy từ hnx.vn. HNX yêu cầu liên hệ Sở trước khi phát hành lại thông tin từ website.
+              served_from_cache: false
+              cache_expires_at: "2026-12-30T09:12:28.474Z"
+              timestamp: "2026-12-30T03:12:28.475Z"
+    "400":
+      description: An invalid query parameter.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/common/ErrorBody.yaml
+          example:
+            success: false
+            statusCode: 400
+            error:
+              code: INTERNAL_ERROR
+              message:
+                - from must be a valid date
+            meta:
+              error: Bad Request
+              statusCode: 400
+              timestamp: "2026-12-30T03:12:28.000Z"
+    "401":
+      $ref: ../../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../../components/responses/Forbidden.yaml
+    "404":
+      description: No bond with this ticker on HNX.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/common/ErrorBody.yaml
+          example:
+            success: false
+            statusCode: 404
+            error:
+              code: BOND_NOT_FOUND
+              message: Không có trái phiếu niêm yết HNX mã ZZZ999999
+            meta:
+              error: Not Found
+              statusCode: 404
+              timestamp: "2026-12-30T03:12:28.000Z"
+    "429":
+      $ref: ../../components/responses/RateLimited.yaml
+    "500":
+      $ref: ../../components/responses/InternalError.yaml

@@ -1,0 +1,445 @@
+get:
+  operationId: vnCorporateBondDetail
+  tags:
+    - Bonds
+  summary: Corporate bond detail
+  description: |
+    Everything about one bond: its terms (`info`), the coupon formula (`couponSegments`), every
+    coupon period from issue to maturity (`schedule`), and its trading history.
+
+    **Official and computed rates.** Read `rateStatus` before you use a rate:
+
+    | `rateStatus` | Rate comes from |
+    | --- | --- |
+    | `announced` | The payment notice on VSDC |
+    | `stated` | The terms, for a floating period whose rate is already set |
+    | `computed` | HayInsights: a fixed rate, or the reference rate on the fixing date plus margin |
+    | `projected` | HayInsights: the latest reference rate, because the fixing date has not come |
+    | `pending` | Nothing yet; the rate is `null` |
+
+    `officialCouponPct` holds official rates only. `recordDateStatus` = `estimated` means VSDC
+    has not announced the date.
+
+    Rates are in % per annum and amounts in VND per bond, but `ytm` is a decimal fraction.
+    Descriptive texts are in Vietnamese. The response is large, often over 50 KB.
+
+    Source: HNX, VSDC, listing prospectuses, KBS and WiFeed. `meta.terms_notice` carries the HNX terms of use; check them before you republish
+    these figures.
+  x-feature-code: macro_data
+  # Fixed page URL: the "Access API" button of the Corporate Bonds page in the HayInsights app links straight here.
+  x-mint:
+    href: /api-reference/bonds/corporate-bond-detail
+  x-api-weight: 3
+  parameters:
+    - name: symbol
+      in: path
+      required: true
+      description: Bond ticker on HNX, case-insensitive.
+      schema:
+        type: string
+        example: CII426028
+    - name: asOf
+      in: query
+      required: false
+      description: "Point-in-time date (`YYYY-MM-DD`): return only what was known by the end of that day in Vietnam time (UTC+7). Not after today. Omit for the latest data."
+      schema:
+        type: string
+        format: date
+        example: "2026-12-25"
+  responses:
+    "200":
+      description: "Terms, schedule and history of the bond. The example is shortened: long texts are cut, and only the first entries of each list are shown."
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/responses/BondDetailResponse.yaml
+          example:
+            success: true
+            statusCode: 200
+            data:
+              asOf: "2026-12-30"
+              symbol: BAB124016
+              termsBasis: BCB
+              info:
+                symbol: BAB124016
+                isin: VNBAB1240167
+                bondName: BAB201-08C
+                issueCode: BAB201-08C
+                issuerName: Ngân hàng TMCP Bắc Á (BAC A BANK)
+                issuerTicker: BAB
+                issuerGroup: Ngân hàng
+                offeringForm: Công chúng
+                market: HNX - Niêm yết
+                status: Đang lưu hành
+                tradingStatus: Hoạt động
+                eligibleInvestorsType: Tất cả NĐT
+                call:
+                  callable: Có
+                  earliestDate: "2027-06-17"
+                  method: Toàn bộ
+                  pricePct: 100
+                purpose: "Tăng quy mô hoạt động, cho vay nền kinh tế, tăng vốn cấp 2 và đảm bảo các tỷ lệ an toàn hoạt động theo quy định NHNN: 500 tỷ (đã sử dụng hết đến 31/07…"
+                debtType: Nợ thứ cấp (Subordinated / Tier 2)
+                secured: Không
+                securityDescription: null
+                ratingTerms:
+                  result: A- (nhà phát hành)
+                  agency: FiinRatings
+                  date: "2024-04-01"
+                issueDate: "2024-06-17"
+                maturityDate: "2032-06-17"
+                tenorYears: 8
+                faceValue: 100000
+                issuedVolume: 5000000
+                issueValue: 500000000000
+                outstandingVolume: 5000000
+                couponType: Thả nổi
+                couponFormulaText: "Từ kỳ 1: 1,9%/năm + Lãi suất tham chiếu = Lãi suất tiền gửi tiết kiệm cá nhân thông thường bằng VND, trả lãi sau, kỳ hạn 12 tháng, công bố trên trang…"
+                currentRatePct: 8.8
+                appliedRatesText: "Kỳ 1 (17/06–17/06/2025): 7,5%; Kỳ 2 (17/06–17/06/2026): 7,7%"
+                paymentFrequencyText: 12 tháng/lần (17/06); Trả 100% mệnh giá một lần vào Ngày Hoàn Trả Cuối Cùng; BAC A BANK được tạm ngừng trả lãi và chuyển lãi lũy kế sang năm sau nếu v…
+                dayCountText: Thực tế/365
+                lastPaymentDate: "2026-06-17"
+                nextPaymentDate: "2027-06-17"
+                lastRecordDate: "2026-06-03"
+                nextRecordDate: "2027-06-04"
+                callOption: BAC A BANK được mua lại toàn bộ (không mua một phần) tại Ngày Thực Hiện Quyền Mua Lại = ngày tròn 3 năm từ Ngày Phát Hành (17/06/2027), giá 100% mệnh…
+                putOption: Không có quyền bán lại độc lập; được tuyên bố đến hạn khi xảy ra Sự Kiện Vi Phạm (theo BCB chào bán)
+                conversion: null
+                security: Không có bảo đảm; không chuyển đổi, không kèm chứng quyền; Nợ Thứ Cấp, đủ điều kiện tính vào vốn cấp 2 của BAC A BANK
+                rating: FiinRatings xếp hạng nhà phát hành lần đầu A-, triển vọng Ổn định (báo cáo 01/04/2024)
+                eligibleInvestors: Chào bán ra công chúng; hiện không giới hạn tỷ lệ nắm giữ của người nước ngoài
+                priceConvention: Giá là giá trị hiện tại của dòng tiền (ví dụ Thực tế/365) — BCB không nêu giá yết có gồm lãi cộng dồn; giả định như CII426028
+                settlement: Khớp lệnh và thỏa thuận; T+1
+                agents: "Tư vấn: Chứng khoán ACB (ACBS); đại diện người sở hữu trái phiếu: không có; kiểm toán: AASC; lưu ký: VSDC"
+                openItems: "kỳ 3: Lãi dự phóng TỰ TÍNH (ước tính) 8,8%, chưa có công bố VSDC; ngày chốt các kỳ chưa công bố là ước tính; thanh toán t+1, quy tắc làm tròn tham chi…"
+                sources: Bản cáo bạch niêm yết tóm tắt tr. đầu, mục V.1–V.5 tr.139; Bản cáo bạch niêm yết mục V.7–V.9 tr.139; Bản cáo bạch niêm yết tóm tắt tr. đầu, mục V.13.1…
+                sourceName: HNX
+                documentType: Bản cáo bạch niêm yết
+                sourceUrl: https://owa.hnx.vn/ftp///cims/2025/11_W4/000000015596320_Ban_cao_bach_BAB124016_signed.pdf
+                couponTerms:
+                  fixedFrom: null
+                  fixedTo: null
+                  fixedRatePct: null
+                  floatingFrom: "2024-06-17"
+                  floatingTo: "2032-06-17"
+                  referenceBanks: BAB
+                  referenceTermMonths: 12
+                  referenceMethod: LS của chính TCPH
+                  margin1From: "2024-06-17"
+                  margin1To: "2029-06-17"
+                  margin1Pct: 1.9
+                  margin2From: "2029-06-17"
+                  margin2To: "2032-06-17"
+                  margin2Pct: 3.2
+                  margin2Condition: Nếu TCPH không mua lại trước hạn
+                  fixingRule: Ngày làm việc thứ 7 trước kỳ
+                  note: LS tham chiếu = LS tiết kiệm cá nhân 12T, trả lãi sau, BAB công bố
+                couponFrequencyMonths: 12
+                scheduleAnchorDate: "2024-06-17"
+                dayCountDenominator: 365
+                recordDateLagDays: 11
+              summary:
+                couponType: Thả nổi
+                periodCount: 8
+                currentPeriod: 3
+                currentRatePct: 8.8
+                nextPaymentDate: "2027-06-17"
+                nextCouponAmount: 8800
+                nextRecordDate: "2027-06-04"
+                termsCheck: OK
+                projectedPeriod: 4
+                projectedRatePct: 8.5
+                projectedCouponAmount: 8523.288
+              couponSegments:
+                - id: 1
+                  fromPeriod: 1
+                  toPeriod: 5
+                  rateType: floating
+                  fixedRatePct: null
+                  referenceRateCode: BACABANK_TK12M
+                  marginPct: 1.9
+                  fixingLagBusinessDays: 7
+                  roundingMode: none
+                  roundingDecimalsPct: null
+                  capPct: null
+                  floorPct: null
+                  effectiveFrom: "2024-06-17"
+                  source: Bản cáo bạch niêm yết tóm tắt tr. đầu, mục V.13.1 tr.140–141 (không có trần/sàn)
+                  description: "Kỳ 1–5: BACABANK_TK12M (ngày làm việc thứ 7 trước đầu kỳ, không làm tròn) + 1,90%"
+                - id: 2
+                  fromPeriod: 6
+                  toPeriod: 8
+                  rateType: floating
+                  fixedRatePct: null
+                  referenceRateCode: BACABANK_TK12M
+                  marginPct: 3.2
+                  fixingLagBusinessDays: 7
+                  roundingMode: none
+                  roundingDecimalsPct: null
+                  capPct: null
+                  floorPct: null
+                  effectiveFrom: "2024-06-17"
+                  source: Bản cáo bạch niêm yết tóm tắt tr. đầu, mục V.13.1 tr.140–141 (không có trần/sàn) — biên độ khi TCPH không mua lại trước hạn
+                  description: "Kỳ 6–8: BACABANK_TK12M (ngày làm việc thứ 7 trước đầu kỳ, không làm tròn) + 3,20% (nếu TCPH không mua lại trước hạn)"
+                  stepCondition: TCPH không mua lại trước hạn
+              referenceRates:
+                - code: BACABANK_TK12M
+                  description: Lãi suất tiền gửi tiết kiệm cá nhân thông thường bằng VND, trả lãi sau, kỳ hạn 12 tháng, công bố trên trang thông tin điện tử chính thức của Ngân hàng…
+                  banks:
+                    - bacabank
+                  termMonths: 12
+                  latestRatePct: 6.6
+                  latestDate: "2026-12-30"
+              referenceSeries:
+                - code: BACABANK_TK12M
+                  date: "2024-04-18"
+                  ratePct: 4.6
+                  components:
+                    bacabank: 4.6
+              schedule:
+                - period: 1
+                  accrualStart: "2024-06-17"
+                  accrualEnd: "2025-06-17"
+                  paymentDate: "2025-06-17"
+                  accrualDays: 365
+                  segmentId: 1
+                  rateType: floating
+                  fixingDate: "2024-06-06"
+                  referenceRatePct: 5.4
+                  referenceAsOfDate: "2024-06-06"
+                  rateFormulaPct: 7.3
+                  rateAnnouncedPct: 7.5
+                  rateAppliedPct: 7.5
+                  rateDiffPct: 0.2
+                  rateStatus: announced
+                  couponAmount: 7500
+                  principalAmount: 0
+                  recordDate: "2025-06-10"
+                  recordDateStatus: announced
+                  periodStatus: paid
+                  flags:
+                    - RATE_MISMATCH
+                  rateSource: Suy từ tiền lãi VSDC 7500 đồng/TP
+                  remainingPeriods: 7
+                  paymentContent: Lãi
+                  marginPct: 1.9
+                  referenceRateRoundedPct: 5.4
+                  referenceDetail: BAB(5.4%)
+                  noticeUrl: https://vsdc.vn/vi/ad/183507
+                  periodStatusText: Đã thanh toán
+                  announced: true
+                  officialCouponPct: 7.5
+                  publisher: VSDC
+                  publisherOrg: Tổng công ty Lưu ký và Bù trừ chứng khoán Việt Nam
+                  publisherUrl: https://vsdc.vn/vi/ad/183507
+                  selfComputedNote: null
+                - period: 2
+                  accrualStart: "2025-06-17"
+                  accrualEnd: "2026-06-17"
+                  paymentDate: "2026-06-17"
+                  accrualDays: 365
+                  segmentId: 1
+                  rateType: floating
+                  fixingDate: "2025-06-06"
+                  referenceRatePct: 5.7
+                  referenceAsOfDate: "2025-06-06"
+                  rateFormulaPct: 7.6
+                  rateAnnouncedPct: 7.7
+                  rateAppliedPct: 7.7
+                  rateDiffPct: 0.1
+                  rateStatus: announced
+                  couponAmount: 7700
+                  principalAmount: 0
+                  recordDate: "2026-06-03"
+                  recordDateStatus: announced
+                  periodStatus: paid
+                  flags:
+                    - RATE_MISMATCH
+                  rateSource: VSDC 7.7%
+                  remainingPeriods: 6
+                  paymentContent: Lãi
+                  marginPct: 1.9
+                  referenceRateRoundedPct: 5.7
+                  referenceDetail: BAB(5.7%)
+                  noticeUrl: https://vsdc.vn/vi/ad/196049
+                  periodStatusText: Đã thanh toán
+                  announced: true
+                  officialCouponPct: 7.7
+                  publisher: VSDC
+                  publisherOrg: Tổng công ty Lưu ký và Bù trừ chứng khoán Việt Nam
+                  publisherUrl: https://vsdc.vn/vi/ad/196049
+                  selfComputedNote: null
+                - period: 3
+                  accrualStart: "2026-06-17"
+                  accrualEnd: "2027-06-17"
+                  paymentDate: "2027-06-17"
+                  accrualDays: 365
+                  segmentId: 1
+                  rateType: floating
+                  fixingDate: "2026-06-08"
+                  referenceRatePct: 6.9
+                  referenceAsOfDate: "2026-06-08"
+                  rateFormulaPct: 8.8
+                  rateAnnouncedPct: null
+                  rateAppliedPct: 8.8
+                  rateDiffPct: null
+                  rateStatus: computed
+                  couponAmount: 8800
+                  principalAmount: 0
+                  recordDate: "2027-06-04"
+                  recordDateStatus: estimated
+                  periodStatus: running
+                  flags: []
+                  rateSource: Tham chiếu BACABANK_TK12M 6.9% (2026-06-08) + 1.9%
+                  remainingPeriods: 5
+                  paymentContent: Lãi
+                  marginPct: 1.9
+                  referenceRateRoundedPct: 6.9
+                  referenceDetail: BAB(6.9%)
+                  noticeUrl: null
+                  periodStatusText: Đang tính lãi
+                  announced: false
+                  officialCouponPct: null
+                  publisher: null
+                  publisherOrg: null
+                  publisherUrl: null
+                  selfComputedNote: Lãi dự phóng TỰ TÍNH (ước tính) 8,8% (từ lãi suất huy động WiFeed 6,9% ngày 08/06/2026 + biên độ) — không phải số công bố
+              legacySchedule:
+                - period: 1
+                  accrualStart: "2024-06-17"
+                  accrualEnd: "2025-06-17"
+                  days: 365
+                  ratePct: 7.5
+                  rateStatus: công bố
+                  couponAmount: 7500
+                  amountStatus: công bố
+                  principal: 0
+                  recordDate: "2025-06-10"
+                  recordStatus: công bố
+                  paymentDate: "2025-06-17"
+                  rateSource: Suy từ tiền lãi VSDC 7500 đồng/TP
+                  estimatedRatePct: null
+                  estimatedRateStatus: null
+                  estimatedRateSource: null
+                  estimatedCouponAmount: null
+              daily:
+                - date: "2026-12-29"
+                  openPrice: null
+                  highPrice: null
+                  lowPrice: null
+                  closePrice: null
+                  matchedVolume: null
+                  matchedValue: null
+                  negotiatedVolume: 3253
+                  negotiatedValue: 347453885
+                  referencePrice: 100000
+                  settlementDate: "2026-12-30"
+                  accruedInterest: 4725.479
+                  cleanPrice: null
+                  ytm: null
+                  note: không có khớp lệnh; bỏ giá đóng cửa HNX hiển thị (100000 = giá tham chiếu chuyển sang)
+              ticks:
+                - time: "2026-12-07 09:00:01"
+                  price: 104300
+                  quantity: 100
+                  kind: negotiated
+                  side: null
+                  source: HNX — bảng giá thỏa thuận
+              checks:
+                - field: Ngày phát hành
+                  result: Khớp
+                  observed: "2024-06-17"
+                  document: "2024-06-17"
+                  location: HNX ↔ BCB — mục V.7–V.9 tr.139
+              holidays:
+                - date: "2023-01-01"
+                  name: Tết Dương lịch
+              notes:
+                - section: Phạm vi
+                  text: "BAB124016: 83 phiên từ 03/09/2026 đến 29/12/2026 (0 phiên có khớp lệnh). Dữ liệu tính tới 30/12/2026."
+              formulaVersion: tpdn-workbook-v14 (bond-math-v10)
+              wasRestated: true
+            meta:
+              source:
+                - HNX (hnx.vn) — Danh sách chứng khoán niêm yết, Hồ sơ chứng khoán, Số liệu giao dịch
+                - VSDC (vsdc.vn) — thông báo đăng ký trái phiếu và thanh toán lãi
+                - Bản cáo bạch — điều khoản đọc tay
+                - KBS (kbbuddywts.kbsec.com.vn) — lịch sử khớp lệnh trong ngày theo mã
+                - WiFeed — lãi suất huy động từng ngân hàng (HI-2257), làm lãi suất tham chiếu kỳ thả nổi
+                - "VNSC — danh mục cổ phiếu niêm yết (equity_master): mã CK và nhóm ngành của tổ chức phát hành"
+              as_of: "2026-12-30"
+              unit:
+                price: VND_per_bond (đã gồm lãi cộng dồn)
+                couponAmount: VND_per_bond
+                ratePct: percent_per_annum (mọi trường *Pct, gồm info.currentRatePct, schedule[].marginPct)
+                info.issueValue: VND
+                info.tenorYears: years
+                ytm: decimal_per_annum
+              classification:
+                RAW:
+                  - info (trừ trường tự tính)
+                  - referenceSeries
+                  - daily (giá, KL, GT)
+                  - ticks
+                COMPUTED:
+                  - summary
+                  - couponSegments
+                  - schedule
+                  - legacySchedule
+                  - daily (lãi cộng dồn, giá sạch, lợi suất)
+                  - checks
+                  - info.call (quy đổi từ câu chữ BCB)
+                  - info.couponTerms.note
+                  - info.issuerTicker / info.issuerGroup (ghép mã TP với equity_master; không có cổ phiếu → ngành HNX trên hồ sơ trái phiếu)
+              formula_version:
+                schedule: tpdn-workbook-v14 (bond-math-v10)
+                rateStatus: announced = VSDC công bố; stated = điều khoản BCB ghi lãi suất đã xác định; computed = cố định BCB hoặc tham chiếu tại ngày xác định ≤ ngày có số mới…
+                holidays: chỉ ngày lễ dương lịch cố định (1/1, 30/4, 1/5, 2/9) — chưa có Tết Âm lịch, nghỉ bù
+              terms_basis: BCB
+              was_restated: true
+              terms_notice: Số liệu giao dịch và hồ sơ trái phiếu lấy từ hnx.vn. HNX yêu cầu liên hệ Sở trước khi phát hành lại thông tin từ website.
+              served_from_cache: false
+              cache_expires_at: "2026-12-30T06:12:28.089Z"
+              timestamp: "2026-12-30T03:12:28.089Z"
+    "400":
+      description: An invalid query parameter.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/common/ErrorBody.yaml
+          example:
+            success: false
+            statusCode: 400
+            error:
+              code: INTERNAL_ERROR
+              message:
+                - asOf must be a valid date
+            meta:
+              error: Bad Request
+              statusCode: 400
+              timestamp: "2026-12-30T03:12:28.000Z"
+    "401":
+      $ref: ../../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../../components/responses/Forbidden.yaml
+    "404":
+      description: No bond with this ticker on HNX.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/common/ErrorBody.yaml
+          example:
+            success: false
+            statusCode: 404
+            error:
+              code: BOND_NOT_FOUND
+              message: Không có trái phiếu niêm yết HNX mã ZZZ999999
+            meta:
+              error: Not Found
+              statusCode: 404
+              timestamp: "2026-12-30T03:12:28.000Z"
+    "429":
+      $ref: ../../components/responses/RateLimited.yaml
+    "500":
+      $ref: ../../components/responses/InternalError.yaml

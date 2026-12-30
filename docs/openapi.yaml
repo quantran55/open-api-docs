@@ -50,6 +50,8 @@ tags:
     description: Index snapshots and global index closes — levels and daily moves for S&P 500, Nasdaq, Nikkei, VN-Index and others.
   - name: Equities
     description: Japanese stock detail (Tokyo Stock Exchange) — end-of-day snapshot, corporate events, daily prices, financial statements and sector peers — plus Vietnamese stock (HOSE / HNX / UPCoM) daily prices and financial statements.
+  - name: Bonds
+    description: Vietnamese corporate bonds listed on HNX — bond list, price board, terms and coupon schedule, daily prices, matched trades and negotiated deals.
 paths:
   /openapi/v1/commodities:
     get:
@@ -8591,6 +8593,1341 @@ paths:
                   error: Not Found
                   statusCode: 404
                   timestamp: '2026-10-01T08:00:00.000Z'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /openapi/v1/market/vn/corporate-bonds:
+    get:
+      operationId: vnCorporateBondList
+      tags:
+        - Bonds
+      summary: Corporate bond list
+      description: |
+        Every corporate bond listed on the Hanoi Stock Exchange (HNX), one entry each: issuer,
+        ISIN, face value, maturity, coupon frequency, next payment and record dates, and the latest
+        closing price. Start here to find a ticker.
+
+        `termsBasis` says how far to trust the coupon dates: `BCB` comes from the listing
+        prospectus, `tạm tính` is provisional, `null` means the terms are not known yet.
+
+        `couponRatePct` is the rate HNX displays, which is often still that of the previous
+        period. For the current rate, call the bond detail endpoint and read
+        `summary.currentRatePct`.
+
+        Prices are VND per bond and include accrued interest. Data is updated after each session. Pass `asOf` to get the
+        list as it was known on a past day, from 2026-12-04.
+
+        Source: HNX, VSDC and listing prospectuses. `meta.terms_notice` carries the HNX terms of use; check them before you republish
+        these figures.
+      x-feature-code: macro_data
+      x-mint:
+        href: /api-reference/bonds/corporate-bond-list
+      x-api-weight: 3
+      parameters:
+        - name: asOf
+          in: query
+          required: false
+          description: 'Point-in-time date (`YYYY-MM-DD`): return only what was known by the end of that day in Vietnam time (UTC+7). Not after today. Omit for the latest data.'
+          schema:
+            type: string
+            format: date
+            example: '2026-12-25'
+        - name: symbol
+          in: query
+          required: false
+          description: 'Only these bonds: one or more tickers separated by commas, case-insensitive. Unknown tickers are skipped. Omit for all.'
+          schema:
+            type: string
+            example: CII426028
+        - name: includeDelisted
+          in: query
+          required: false
+          description: '`true` to include bonds that have left the exchange.'
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+            example: 'false'
+      responses:
+        '200':
+          description: The bond list. The example is filtered to one ticker.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BondListResponse'
+              example:
+                success: true
+                statusCode: 200
+                data:
+                  asOf: '2026-12-30'
+                  dataUpdatedAt: '2026-12-29T14:32:24.701Z'
+                  dataSince: '2026-12-04'
+                  nextUpdateAt: '2026-12-30T15:00:00.000Z'
+                  count: 1
+                  wasRestated: true
+                  items:
+                    - symbol: CII426028
+                      issuerName: CTCP Đầu tư Hạ tầng Kỹ Thuật Thành phố Hồ Chí Minh
+                      issuerNameEn: Ho Chi Minh City Infrastructure Investment Joint Stock Company
+                      isin: VNCII4260283
+                      bondName: CII425002
+                      issueDate: '2026-06-25'
+                      maturityDate: '2041-06-25'
+                      firstTradingDate: '2026-09-15'
+                      faceValue: 100000
+                      listedVolume: 25000000
+                      outstandingVolume: 25000000
+                      couponRatePct: 10
+                      couponFrequencyMonths: 3
+                      termsBasis: BCB
+                      nextPaymentDate: '2027-03-25'
+                      nextRecordDate: '2027-03-10'
+                      nextRecordStatus: ước tính
+                      lastTradeDate: '2026-12-29'
+                      lastClosePrice: 86000
+                      lastCloseDate: '2026-12-29'
+                      tradingStatus: Hoạt động
+                      prospectusUrl: https://owa.hnx.vn/ftp///cims/2026/9_W2/000000016846018_01_BCB_CII_compressed.pdf
+                      updatedAt: '2026-12-29T14:32:24.701Z'
+                      delistedAt: null
+                      delistReason: null
+                meta:
+                  source:
+                    - HNX (hnx.vn) — Danh sách chứng khoán niêm yết, Hồ sơ chứng khoán, Số liệu giao dịch
+                    - VSDC (vsdc.vn) — thông báo đăng ký trái phiếu và thanh toán lãi
+                    - Bản cáo bạch — điều khoản đọc tay
+                    - 'VNSC — lịch ngày giao dịch (đã trừ lễ, nghỉ bù), collector lưu Redis: ngày của nextUpdateAt'
+                  as_of: '2026-12-30'
+                  data_updated_at: '2026-12-29T14:32:24.701Z'
+                  unit:
+                    price: VND_per_bond
+                    faceValue: VND
+                    volume: bonds
+                    couponRatePct: percent_per_annum
+                  classification:
+                    RAW:
+                      - symbol
+                      - issuerName
+                      - issuerNameEn
+                      - isin
+                      - bondName
+                      - couponRatePct
+                      - listedVolume
+                      - outstandingVolume
+                      - tradingStatus
+                      - prospectusUrl
+                    DERIVED:
+                      - issueDate
+                      - maturityDate
+                      - firstTradingDate
+                      - faceValue
+                      - lastClosePrice
+                      - lastCloseDate
+                      - lastTradeDate
+                      - updatedAt
+                      - delistedAt
+                      - delistReason
+                    COMPUTED:
+                      - couponFrequencyMonths
+                      - termsBasis
+                      - nextPaymentDate
+                      - nextRecordDate
+                      - nextRecordStatus
+                  formula_version:
+                    schedule: 'bond-math-v10: kỳ từ ngày phát hành theo couponFrequencyMonths, ratePct / couponAmount chỉ số chính thức (VSDC công bố → BCB), chưa có → null; estimat…'
+                  was_restated: true
+                  parser_version:
+                    - hnx-bond-v2
+                    - vsdc-v3
+                  terms_notice: Số liệu giao dịch và hồ sơ trái phiếu lấy từ hnx.vn. HNX yêu cầu liên hệ Sở trước khi phát hành lại thông tin từ website.
+                  served_from_cache: false
+                  cache_expires_at: '2026-12-30T09:12:27.764Z'
+                  timestamp: '2026-12-30T03:12:27.764Z'
+        '400':
+          description: An invalid query parameter.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+              example:
+                success: false
+                statusCode: 400
+                error:
+                  code: INTERNAL_ERROR
+                  message:
+                    - asOf must not be after today (Asia/Ho_Chi_Minh)
+                meta:
+                  error: Bad Request
+                  statusCode: 400
+                  timestamp: '2026-12-30T03:12:28.000Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: The list has no data yet on the `asOf` day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+              example:
+                success: false
+                statusCode: 404
+                error:
+                  code: BOND_NOT_FOUND
+                  message: Hệ thống chưa có dữ liệu TPDN tại 2026-12-01
+                meta:
+                  error: Not Found
+                  statusCode: 404
+                  timestamp: '2026-12-30T03:12:28.000Z'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /openapi/v1/market/vn/corporate-bonds/board:
+    get:
+      operationId: vnCorporateBondPriceBoard
+      tags:
+        - Bonds
+      summary: Corporate bond price board
+      description: |
+        The price board of all corporate bonds in one call: last matched price, three levels of bids
+        and asks, matched volume and value since the open, and the total of negotiated deals.
+
+        Without `date` you get the running session, updated as the HNX board changes. Pass a past
+        `date`, from 2026-12-07, for the board at the end of that day.
+
+        When `isStale` is `true`, the bond has no figures for the requested day and the row shows an
+        earlier session: read its `tradeDate`.
+
+        The order book covers matched orders only. Prices are VND per bond and include accrued interest.
+        HNX shows board prices rounded to 100 VND; for the exact price, use the daily prices or matched
+        trades endpoint.
+
+        Source: HNX. `meta.terms_notice` carries the HNX terms of use; check them before you republish
+        these figures.
+      x-feature-code: macro_data
+      x-mint:
+        href: /api-reference/bonds/corporate-bond-price-board
+      x-api-weight: 3
+      parameters:
+        - name: date
+          in: query
+          required: false
+          description: Trading day (`YYYY-MM-DD`), Vietnam time, from 2026-12-07. Omit for today.
+          schema:
+            type: string
+            format: date
+            example: '2026-12-25'
+        - name: symbol
+          in: query
+          required: false
+          description: 'Only these bonds: one or more tickers separated by commas, case-insensitive. Unknown tickers are skipped. Omit for all.'
+          schema:
+            type: string
+            example: CII426028
+        - name: includeDelisted
+          in: query
+          required: false
+          description: '`true` to include bonds that have left the exchange.'
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+            example: 'false'
+      responses:
+        '200':
+          description: The price board. The example is filtered to one ticker.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BondBoardResponse'
+              example:
+                success: true
+                statusCode: 200
+                data:
+                  tradeDate: '2026-12-25'
+                  dataUpdatedAt: '2026-12-25T07:45:00.680Z'
+                  count: 1
+                  items:
+                    - symbol: CII426028
+                      tradeDate: '2026-12-25'
+                      fetchedAt: '2026-12-25T07:45:00.680Z'
+                      changedAt: '2026-12-25T07:45:00.680Z'
+                      isStale: false
+                      referencePrice: 91000
+                      ceilingPrice: null
+                      floorPrice: null
+                      bids:
+                        - price: 86900
+                          quantity: 1000
+                        - price: 86800
+                          quantity: 200
+                        - price: 86000
+                          quantity: 100
+                      asks:
+                        - price: 94800
+                          quantity: 295
+                        - price: 94900
+                          quantity: 490
+                        - price: 94900
+                          quantity: 4000
+                      lastPrice: 94800
+                      lastQuantity: 5
+                      changePct: 3.8
+                      openPrice: 95000
+                      highPrice: 95000
+                      lowPrice: 94800
+                      closePrice: 94800
+                      midPrice: 94900
+                      matchedVolume: 16
+                      matchedValue: 1518000
+                      foreignBuyVolume: null
+                      foreignSellVolume: null
+                      hnxYieldPct: 10.7222
+                      statusCodes:
+                        status: 'N'
+                        admin_status: ''
+                        status_ttthq: '00'
+                        listing_status: ''
+                        tradingmethod_status: ''
+                        tradingsantion_status: ''
+                      bidVolumeTotal: 1300
+                      askVolumeTotal: 4785
+                      bidPct: 21.36
+                      negotiated:
+                        count: 3
+                        totalQuantity: 354000
+                        totalValue: 40020000000
+                        lastDealTime: '14:25:30'
+                      hnxNegotiatedVolume: 354000
+                      hnxNegotiatedValue: 40020000000
+                      negotiatedComplete: true
+                meta:
+                  source:
+                    - HNX — bảng giá trực tuyến (banggia.hnx.vn), tab Trái phiếu doanh nghiệp và giao dịch thỏa thuận
+                  as_of: '2026-12-25T07:45:00.680Z'
+                  trade_date: '2026-12-25'
+                  unit:
+                    price: VND_per_bond (đã gồm lãi cộng dồn)
+                    quantity: bonds
+                    value: VND
+                    changePct: percent
+                    hnxYieldPct: percent_per_annum
+                  classification:
+                    RAW:
+                      - bids[].quantity
+                      - asks[].quantity
+                      - lastQuantity
+                      - changePct
+                      - matchedVolume
+                      - foreignBuyVolume
+                      - foreignSellVolume
+                      - hnxYieldPct
+                      - statusCodes
+                    DERIVED:
+                      - referencePrice
+                      - ceilingPrice
+                      - floorPrice
+                      - bids[].price
+                      - asks[].price
+                      - lastPrice
+                      - openPrice
+                      - highPrice
+                      - lowPrice
+                      - closePrice
+                      - midPrice
+                      - matchedValue
+                    COMPUTED:
+                      - isStale
+                      - bidVolumeTotal
+                      - askVolumeTotal
+                      - bidPct
+                      - negotiated.count
+                      - negotiated.totalQuantity
+                      - negotiated.totalValue
+                      - negotiated.lastDealTime
+                  formula_version:
+                    isStale: 'v1: tradeDate ≠ ngày hôm nay (giờ VN)'
+                    bidVolumeTotal: 'v1: tổng bids[].quantity (3 bước giá)'
+                    askVolumeTotal: 'v1: tổng asks[].quantity (3 bước giá)'
+                    bidPct: 'v1: bidVolumeTotal / (bidVolumeTotal + askVolumeTotal) × 100, làm tròn 2 chữ số; null khi cả hai = 0'
+                    negotiated: 'v1: đếm / tổng quantity / tổng value / time muộn nhất của giao dịch thỏa thuận hôm nay'
+                  was_restated: false
+                  note: Số trong phiên của mọi mã. fetchedAt = lần đọc bảng giá gần nhất, changedAt = lúc giá/sổ lệnh đổi, isStale = số của phiên trước. negotiated = tổng gia…
+                  terms_notice: Số liệu giao dịch và hồ sơ trái phiếu lấy từ hnx.vn. HNX yêu cầu liên hệ Sở trước khi phát hành lại thông tin từ website.
+                  served_from_cache: false
+                  cache_expires_at: '2027-01-06T03:12:27.989Z'
+                  timestamp: '2026-12-30T03:12:27.989Z'
+        '400':
+          description: An invalid query parameter.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+              example:
+                success: false
+                statusCode: 400
+                error:
+                  code: INTERNAL_ERROR
+                  message:
+                    - date must be a valid date
+                meta:
+                  error: Bad Request
+                  statusCode: 400
+                  timestamp: '2026-12-30T03:12:28.000Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /openapi/v1/market/vn/corporate-bonds/{symbol}/workbook:
+    get:
+      operationId: vnCorporateBondDetail
+      tags:
+        - Bonds
+      summary: Corporate bond detail
+      description: |
+        Everything about one bond: its terms (`info`), the coupon formula (`couponSegments`), every
+        coupon period from issue to maturity (`schedule`), and its trading history.
+
+        **Official and computed rates.** Read `rateStatus` before you use a rate:
+
+        | `rateStatus` | Rate comes from |
+        | --- | --- |
+        | `announced` | The payment notice on VSDC |
+        | `stated` | The terms, for a floating period whose rate is already set |
+        | `computed` | HayInsights: a fixed rate, or the reference rate on the fixing date plus margin |
+        | `projected` | HayInsights: the latest reference rate, because the fixing date has not come |
+        | `pending` | Nothing yet; the rate is `null` |
+
+        `officialCouponPct` holds official rates only. `recordDateStatus` = `estimated` means VSDC
+        has not announced the date.
+
+        Rates are in % per annum and amounts in VND per bond, but `ytm` is a decimal fraction.
+        Descriptive texts are in Vietnamese. The response is large, often over 50 KB.
+
+        Source: HNX, VSDC, listing prospectuses, KBS and WiFeed. `meta.terms_notice` carries the HNX terms of use; check them before you republish
+        these figures.
+      x-feature-code: macro_data
+      x-mint:
+        href: /api-reference/bonds/corporate-bond-detail
+      x-api-weight: 3
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          description: Bond ticker on HNX, case-insensitive.
+          schema:
+            type: string
+            example: CII426028
+        - name: asOf
+          in: query
+          required: false
+          description: 'Point-in-time date (`YYYY-MM-DD`): return only what was known by the end of that day in Vietnam time (UTC+7). Not after today. Omit for the latest data.'
+          schema:
+            type: string
+            format: date
+            example: '2026-12-25'
+      responses:
+        '200':
+          description: 'Terms, schedule and history of the bond. The example is shortened: long texts are cut, and only the first entries of each list are shown.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BondDetailResponse'
+              example:
+                success: true
+                statusCode: 200
+                data:
+                  asOf: '2026-12-30'
+                  symbol: BAB124016
+                  termsBasis: BCB
+                  info:
+                    symbol: BAB124016
+                    isin: VNBAB1240167
+                    bondName: BAB201-08C
+                    issueCode: BAB201-08C
+                    issuerName: Ngân hàng TMCP Bắc Á (BAC A BANK)
+                    issuerTicker: BAB
+                    issuerGroup: Ngân hàng
+                    offeringForm: Công chúng
+                    market: HNX - Niêm yết
+                    status: Đang lưu hành
+                    tradingStatus: Hoạt động
+                    eligibleInvestorsType: Tất cả NĐT
+                    call:
+                      callable: Có
+                      earliestDate: '2027-06-17'
+                      method: Toàn bộ
+                      pricePct: 100
+                    purpose: 'Tăng quy mô hoạt động, cho vay nền kinh tế, tăng vốn cấp 2 và đảm bảo các tỷ lệ an toàn hoạt động theo quy định NHNN: 500 tỷ (đã sử dụng hết đến 31/07…'
+                    debtType: Nợ thứ cấp (Subordinated / Tier 2)
+                    secured: Không
+                    securityDescription: null
+                    ratingTerms:
+                      result: A- (nhà phát hành)
+                      agency: FiinRatings
+                      date: '2024-04-01'
+                    issueDate: '2024-06-17'
+                    maturityDate: '2032-06-17'
+                    tenorYears: 8
+                    faceValue: 100000
+                    issuedVolume: 5000000
+                    issueValue: 500000000000
+                    outstandingVolume: 5000000
+                    couponType: Thả nổi
+                    couponFormulaText: 'Từ kỳ 1: 1,9%/năm + Lãi suất tham chiếu = Lãi suất tiền gửi tiết kiệm cá nhân thông thường bằng VND, trả lãi sau, kỳ hạn 12 tháng, công bố trên trang…'
+                    currentRatePct: 8.8
+                    appliedRatesText: 'Kỳ 1 (17/06–17/06/2025): 7,5%; Kỳ 2 (17/06–17/06/2026): 7,7%'
+                    paymentFrequencyText: 12 tháng/lần (17/06); Trả 100% mệnh giá một lần vào Ngày Hoàn Trả Cuối Cùng; BAC A BANK được tạm ngừng trả lãi và chuyển lãi lũy kế sang năm sau nếu v…
+                    dayCountText: Thực tế/365
+                    lastPaymentDate: '2026-06-17'
+                    nextPaymentDate: '2027-06-17'
+                    lastRecordDate: '2026-06-03'
+                    nextRecordDate: '2027-06-04'
+                    callOption: BAC A BANK được mua lại toàn bộ (không mua một phần) tại Ngày Thực Hiện Quyền Mua Lại = ngày tròn 3 năm từ Ngày Phát Hành (17/06/2027), giá 100% mệnh…
+                    putOption: Không có quyền bán lại độc lập; được tuyên bố đến hạn khi xảy ra Sự Kiện Vi Phạm (theo BCB chào bán)
+                    conversion: null
+                    security: Không có bảo đảm; không chuyển đổi, không kèm chứng quyền; Nợ Thứ Cấp, đủ điều kiện tính vào vốn cấp 2 của BAC A BANK
+                    rating: FiinRatings xếp hạng nhà phát hành lần đầu A-, triển vọng Ổn định (báo cáo 01/04/2024)
+                    eligibleInvestors: Chào bán ra công chúng; hiện không giới hạn tỷ lệ nắm giữ của người nước ngoài
+                    priceConvention: Giá là giá trị hiện tại của dòng tiền (ví dụ Thực tế/365) — BCB không nêu giá yết có gồm lãi cộng dồn; giả định như CII426028
+                    settlement: Khớp lệnh và thỏa thuận; T+1
+                    agents: 'Tư vấn: Chứng khoán ACB (ACBS); đại diện người sở hữu trái phiếu: không có; kiểm toán: AASC; lưu ký: VSDC'
+                    openItems: 'kỳ 3: Lãi dự phóng TỰ TÍNH (ước tính) 8,8%, chưa có công bố VSDC; ngày chốt các kỳ chưa công bố là ước tính; thanh toán t+1, quy tắc làm tròn tham chi…'
+                    sources: Bản cáo bạch niêm yết tóm tắt tr. đầu, mục V.1–V.5 tr.139; Bản cáo bạch niêm yết mục V.7–V.9 tr.139; Bản cáo bạch niêm yết tóm tắt tr. đầu, mục V.13.1…
+                    sourceName: HNX
+                    documentType: Bản cáo bạch niêm yết
+                    sourceUrl: https://owa.hnx.vn/ftp///cims/2025/11_W4/000000015596320_Ban_cao_bach_BAB124016_signed.pdf
+                    couponTerms:
+                      fixedFrom: null
+                      fixedTo: null
+                      fixedRatePct: null
+                      floatingFrom: '2024-06-17'
+                      floatingTo: '2032-06-17'
+                      referenceBanks: BAB
+                      referenceTermMonths: 12
+                      referenceMethod: LS của chính TCPH
+                      margin1From: '2024-06-17'
+                      margin1To: '2029-06-17'
+                      margin1Pct: 1.9
+                      margin2From: '2029-06-17'
+                      margin2To: '2032-06-17'
+                      margin2Pct: 3.2
+                      margin2Condition: Nếu TCPH không mua lại trước hạn
+                      fixingRule: Ngày làm việc thứ 7 trước kỳ
+                      note: LS tham chiếu = LS tiết kiệm cá nhân 12T, trả lãi sau, BAB công bố
+                    couponFrequencyMonths: 12
+                    scheduleAnchorDate: '2024-06-17'
+                    dayCountDenominator: 365
+                    recordDateLagDays: 11
+                  summary:
+                    couponType: Thả nổi
+                    periodCount: 8
+                    currentPeriod: 3
+                    currentRatePct: 8.8
+                    nextPaymentDate: '2027-06-17'
+                    nextCouponAmount: 8800
+                    nextRecordDate: '2027-06-04'
+                    termsCheck: OK
+                    projectedPeriod: 4
+                    projectedRatePct: 8.5
+                    projectedCouponAmount: 8523.288
+                  couponSegments:
+                    - id: 1
+                      fromPeriod: 1
+                      toPeriod: 5
+                      rateType: floating
+                      fixedRatePct: null
+                      referenceRateCode: BACABANK_TK12M
+                      marginPct: 1.9
+                      fixingLagBusinessDays: 7
+                      roundingMode: none
+                      roundingDecimalsPct: null
+                      capPct: null
+                      floorPct: null
+                      effectiveFrom: '2024-06-17'
+                      source: Bản cáo bạch niêm yết tóm tắt tr. đầu, mục V.13.1 tr.140–141 (không có trần/sàn)
+                      description: 'Kỳ 1–5: BACABANK_TK12M (ngày làm việc thứ 7 trước đầu kỳ, không làm tròn) + 1,90%'
+                    - id: 2
+                      fromPeriod: 6
+                      toPeriod: 8
+                      rateType: floating
+                      fixedRatePct: null
+                      referenceRateCode: BACABANK_TK12M
+                      marginPct: 3.2
+                      fixingLagBusinessDays: 7
+                      roundingMode: none
+                      roundingDecimalsPct: null
+                      capPct: null
+                      floorPct: null
+                      effectiveFrom: '2024-06-17'
+                      source: Bản cáo bạch niêm yết tóm tắt tr. đầu, mục V.13.1 tr.140–141 (không có trần/sàn) — biên độ khi TCPH không mua lại trước hạn
+                      description: 'Kỳ 6–8: BACABANK_TK12M (ngày làm việc thứ 7 trước đầu kỳ, không làm tròn) + 3,20% (nếu TCPH không mua lại trước hạn)'
+                      stepCondition: TCPH không mua lại trước hạn
+                  referenceRates:
+                    - code: BACABANK_TK12M
+                      description: Lãi suất tiền gửi tiết kiệm cá nhân thông thường bằng VND, trả lãi sau, kỳ hạn 12 tháng, công bố trên trang thông tin điện tử chính thức của Ngân hàng…
+                      banks:
+                        - bacabank
+                      termMonths: 12
+                      latestRatePct: 6.6
+                      latestDate: '2026-12-30'
+                  referenceSeries:
+                    - code: BACABANK_TK12M
+                      date: '2024-04-18'
+                      ratePct: 4.6
+                      components:
+                        bacabank: 4.6
+                  schedule:
+                    - period: 1
+                      accrualStart: '2024-06-17'
+                      accrualEnd: '2025-06-17'
+                      paymentDate: '2025-06-17'
+                      accrualDays: 365
+                      segmentId: 1
+                      rateType: floating
+                      fixingDate: '2024-06-06'
+                      referenceRatePct: 5.4
+                      referenceAsOfDate: '2024-06-06'
+                      rateFormulaPct: 7.3
+                      rateAnnouncedPct: 7.5
+                      rateAppliedPct: 7.5
+                      rateDiffPct: 0.2
+                      rateStatus: announced
+                      couponAmount: 7500
+                      principalAmount: 0
+                      recordDate: '2025-06-10'
+                      recordDateStatus: announced
+                      periodStatus: paid
+                      flags:
+                        - RATE_MISMATCH
+                      rateSource: Suy từ tiền lãi VSDC 7500 đồng/TP
+                      remainingPeriods: 7
+                      paymentContent: Lãi
+                      marginPct: 1.9
+                      referenceRateRoundedPct: 5.4
+                      referenceDetail: BAB(5.4%)
+                      noticeUrl: https://vsdc.vn/vi/ad/183507
+                      periodStatusText: Đã thanh toán
+                      announced: true
+                      officialCouponPct: 7.5
+                      publisher: VSDC
+                      publisherOrg: Tổng công ty Lưu ký và Bù trừ chứng khoán Việt Nam
+                      publisherUrl: https://vsdc.vn/vi/ad/183507
+                      selfComputedNote: null
+                    - period: 2
+                      accrualStart: '2025-06-17'
+                      accrualEnd: '2026-06-17'
+                      paymentDate: '2026-06-17'
+                      accrualDays: 365
+                      segmentId: 1
+                      rateType: floating
+                      fixingDate: '2025-06-06'
+                      referenceRatePct: 5.7
+                      referenceAsOfDate: '2025-06-06'
+                      rateFormulaPct: 7.6
+                      rateAnnouncedPct: 7.7
+                      rateAppliedPct: 7.7
+                      rateDiffPct: 0.1
+                      rateStatus: announced
+                      couponAmount: 7700
+                      principalAmount: 0
+                      recordDate: '2026-06-03'
+                      recordDateStatus: announced
+                      periodStatus: paid
+                      flags:
+                        - RATE_MISMATCH
+                      rateSource: VSDC 7.7%
+                      remainingPeriods: 6
+                      paymentContent: Lãi
+                      marginPct: 1.9
+                      referenceRateRoundedPct: 5.7
+                      referenceDetail: BAB(5.7%)
+                      noticeUrl: https://vsdc.vn/vi/ad/196049
+                      periodStatusText: Đã thanh toán
+                      announced: true
+                      officialCouponPct: 7.7
+                      publisher: VSDC
+                      publisherOrg: Tổng công ty Lưu ký và Bù trừ chứng khoán Việt Nam
+                      publisherUrl: https://vsdc.vn/vi/ad/196049
+                      selfComputedNote: null
+                    - period: 3
+                      accrualStart: '2026-06-17'
+                      accrualEnd: '2027-06-17'
+                      paymentDate: '2027-06-17'
+                      accrualDays: 365
+                      segmentId: 1
+                      rateType: floating
+                      fixingDate: '2026-06-08'
+                      referenceRatePct: 6.9
+                      referenceAsOfDate: '2026-06-08'
+                      rateFormulaPct: 8.8
+                      rateAnnouncedPct: null
+                      rateAppliedPct: 8.8
+                      rateDiffPct: null
+                      rateStatus: computed
+                      couponAmount: 8800
+                      principalAmount: 0
+                      recordDate: '2027-06-04'
+                      recordDateStatus: estimated
+                      periodStatus: running
+                      flags: []
+                      rateSource: Tham chiếu BACABANK_TK12M 6.9% (2026-06-08) + 1.9%
+                      remainingPeriods: 5
+                      paymentContent: Lãi
+                      marginPct: 1.9
+                      referenceRateRoundedPct: 6.9
+                      referenceDetail: BAB(6.9%)
+                      noticeUrl: null
+                      periodStatusText: Đang tính lãi
+                      announced: false
+                      officialCouponPct: null
+                      publisher: null
+                      publisherOrg: null
+                      publisherUrl: null
+                      selfComputedNote: Lãi dự phóng TỰ TÍNH (ước tính) 8,8% (từ lãi suất huy động WiFeed 6,9% ngày 08/06/2026 + biên độ) — không phải số công bố
+                  legacySchedule:
+                    - period: 1
+                      accrualStart: '2024-06-17'
+                      accrualEnd: '2025-06-17'
+                      days: 365
+                      ratePct: 7.5
+                      rateStatus: công bố
+                      couponAmount: 7500
+                      amountStatus: công bố
+                      principal: 0
+                      recordDate: '2025-06-10'
+                      recordStatus: công bố
+                      paymentDate: '2025-06-17'
+                      rateSource: Suy từ tiền lãi VSDC 7500 đồng/TP
+                      estimatedRatePct: null
+                      estimatedRateStatus: null
+                      estimatedRateSource: null
+                      estimatedCouponAmount: null
+                  daily:
+                    - date: '2026-12-29'
+                      openPrice: null
+                      highPrice: null
+                      lowPrice: null
+                      closePrice: null
+                      matchedVolume: null
+                      matchedValue: null
+                      negotiatedVolume: 3253
+                      negotiatedValue: 347453885
+                      referencePrice: 100000
+                      settlementDate: '2026-12-30'
+                      accruedInterest: 4725.479
+                      cleanPrice: null
+                      ytm: null
+                      note: không có khớp lệnh; bỏ giá đóng cửa HNX hiển thị (100000 = giá tham chiếu chuyển sang)
+                  ticks:
+                    - time: '2026-12-07 09:00:01'
+                      price: 104300
+                      quantity: 100
+                      kind: negotiated
+                      side: null
+                      source: HNX — bảng giá thỏa thuận
+                  checks:
+                    - field: Ngày phát hành
+                      result: Khớp
+                      observed: '2024-06-17'
+                      document: '2024-06-17'
+                      location: HNX ↔ BCB — mục V.7–V.9 tr.139
+                  holidays:
+                    - date: '2023-01-01'
+                      name: Tết Dương lịch
+                  notes:
+                    - section: Phạm vi
+                      text: 'BAB124016: 83 phiên từ 03/09/2026 đến 29/12/2026 (0 phiên có khớp lệnh). Dữ liệu tính tới 30/12/2026.'
+                  formulaVersion: tpdn-workbook-v14 (bond-math-v10)
+                  wasRestated: true
+                meta:
+                  source:
+                    - HNX (hnx.vn) — Danh sách chứng khoán niêm yết, Hồ sơ chứng khoán, Số liệu giao dịch
+                    - VSDC (vsdc.vn) — thông báo đăng ký trái phiếu và thanh toán lãi
+                    - Bản cáo bạch — điều khoản đọc tay
+                    - KBS (kbbuddywts.kbsec.com.vn) — lịch sử khớp lệnh trong ngày theo mã
+                    - WiFeed — lãi suất huy động từng ngân hàng (HI-2257), làm lãi suất tham chiếu kỳ thả nổi
+                    - 'VNSC — danh mục cổ phiếu niêm yết (equity_master): mã CK và nhóm ngành của tổ chức phát hành'
+                  as_of: '2026-12-30'
+                  unit:
+                    price: VND_per_bond (đã gồm lãi cộng dồn)
+                    couponAmount: VND_per_bond
+                    ratePct: percent_per_annum (mọi trường *Pct, gồm info.currentRatePct, schedule[].marginPct)
+                    info.issueValue: VND
+                    info.tenorYears: years
+                    ytm: decimal_per_annum
+                  classification:
+                    RAW:
+                      - info (trừ trường tự tính)
+                      - referenceSeries
+                      - daily (giá, KL, GT)
+                      - ticks
+                    COMPUTED:
+                      - summary
+                      - couponSegments
+                      - schedule
+                      - legacySchedule
+                      - daily (lãi cộng dồn, giá sạch, lợi suất)
+                      - checks
+                      - info.call (quy đổi từ câu chữ BCB)
+                      - info.couponTerms.note
+                      - info.issuerTicker / info.issuerGroup (ghép mã TP với equity_master; không có cổ phiếu → ngành HNX trên hồ sơ trái phiếu)
+                  formula_version:
+                    schedule: tpdn-workbook-v14 (bond-math-v10)
+                    rateStatus: announced = VSDC công bố; stated = điều khoản BCB ghi lãi suất đã xác định; computed = cố định BCB hoặc tham chiếu tại ngày xác định ≤ ngày có số mới…
+                    holidays: chỉ ngày lễ dương lịch cố định (1/1, 30/4, 1/5, 2/9) — chưa có Tết Âm lịch, nghỉ bù
+                  terms_basis: BCB
+                  was_restated: true
+                  terms_notice: Số liệu giao dịch và hồ sơ trái phiếu lấy từ hnx.vn. HNX yêu cầu liên hệ Sở trước khi phát hành lại thông tin từ website.
+                  served_from_cache: false
+                  cache_expires_at: '2026-12-30T06:12:28.089Z'
+                  timestamp: '2026-12-30T03:12:28.089Z'
+        '400':
+          description: An invalid query parameter.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+              example:
+                success: false
+                statusCode: 400
+                error:
+                  code: INTERNAL_ERROR
+                  message:
+                    - asOf must be a valid date
+                meta:
+                  error: Bad Request
+                  statusCode: 400
+                  timestamp: '2026-12-30T03:12:28.000Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: No bond with this ticker on HNX.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+              example:
+                success: false
+                statusCode: 404
+                error:
+                  code: BOND_NOT_FOUND
+                  message: Không có trái phiếu niêm yết HNX mã ZZZ999999
+                meta:
+                  error: Not Found
+                  statusCode: 404
+                  timestamp: '2026-12-30T03:12:28.000Z'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /openapi/v1/market/vn/corporate-bonds/{symbol}/daily:
+    get:
+      operationId: vnCorporateBondDailyPrices
+      tags:
+        - Bonds
+      summary: Corporate bond daily prices
+      description: |
+        Daily prices of one bond, one entry per session, oldest first: matched open, high, low and
+        close, matched and negotiated volume and value, accrued interest, clean price and yield to
+        maturity.
+
+        Prices are VND per bond and include accrued interest. Open, high, low and close come from matched
+        trades only, so they are `null`, never 0, on a session that had none. Negotiated prices are
+        agreed between two parties and can be far from the matched price.
+
+        `accruedInterest`, `cleanPrice` and `ytm` are computed by HayInsights and are `null` when
+        the terms are not known. `ytm` is also `null` when the price is more than 10% away from
+        face value; `flag` then says so. `ytm` is a decimal fraction: `0.1` is 10%.
+
+        History starts on 2026-09-03.
+
+        Source: HNX. `meta.terms_notice` carries the HNX terms of use; check them before you republish
+        these figures.
+      x-feature-code: macro_data
+      x-mint:
+        href: /api-reference/bonds/corporate-bond-daily-prices
+      x-api-weight: 3
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          description: Bond ticker on HNX, case-insensitive.
+          schema:
+            type: string
+            example: CII426028
+        - name: from
+          in: query
+          required: false
+          description: First session (`YYYY-MM-DD`), inclusive. Omit for the start of the history.
+          schema:
+            type: string
+            format: date
+            example: '2026-12-24'
+        - name: to
+          in: query
+          required: false
+          description: Last session (`YYYY-MM-DD`), inclusive. Omit for the latest.
+          schema:
+            type: string
+            format: date
+            example: '2026-12-25'
+        - name: asOf
+          in: query
+          required: false
+          description: 'Point-in-time date (`YYYY-MM-DD`): return only what was known by the end of that day in Vietnam time (UTC+7). Not after today. Omit for the latest data.'
+          schema:
+            type: string
+            format: date
+            example: '2026-12-25'
+      responses:
+        '200':
+          description: Daily prices of the bond.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BondDailyPricesResponse'
+              example:
+                success: true
+                statusCode: 200
+                data:
+                  asOf: '2026-12-30'
+                  symbol: CII426028
+                  termsBasis: BCB
+                  latestDate: '2026-12-25'
+                  wasRestated: false
+                  points:
+                    - date: '2026-12-24'
+                      referencePrice: 92800
+                      openPrice: 92800
+                      highPrice: 95400
+                      lowPrice: 89000
+                      closePrice: 91000
+                      matchedVolume: 15315
+                      matchedValue: 1391054523
+                      negotiatedVolume: 354630
+                      negotiatedValue: 40083000000
+                      totalVolume: 369945
+                      totalValue: 41474054523
+                      matchedVwap: 90829.548
+                      negotiatedAvgPrice: 113027.663
+                      foreignBuyVolume: 8352
+                      foreignSellVolume: 1
+                      settlementDate: '2026-12-25'
+                      accruedInterest: 0
+                      cleanPrice: 91000
+                      ytm: 0.10555
+                      flag: null
+                      notes: []
+                      knowledgeAt: '2026-12-24T12:32:24.892Z'
+                      wasRestated: false
+                    - date: '2026-12-25'
+                      referencePrice: 91000
+                      openPrice: 95000
+                      highPrice: 95000
+                      lowPrice: 94800
+                      closePrice: 94800
+                      matchedVolume: 16
+                      matchedValue: 1517990
+                      negotiatedVolume: 354000
+                      negotiatedValue: 40020000000
+                      totalVolume: 354016
+                      totalValue: 40021517990
+                      matchedVwap: 94874.375
+                      negotiatedAvgPrice: 113050.847
+                      foreignBuyVolume: null
+                      foreignSellVolume: null
+                      settlementDate: '2026-12-28'
+                      accruedInterest: 82.192
+                      cleanPrice: 94717.808
+                      ytm: 0.100005
+                      flag: null
+                      notes: []
+                      knowledgeAt: '2026-12-25T14:02:24.865Z'
+                      wasRestated: false
+                meta:
+                  source:
+                    - HNX (hnx.vn) — Danh sách chứng khoán niêm yết, Hồ sơ chứng khoán, Số liệu giao dịch
+                  as_of: '2026-12-25'
+                  unit:
+                    price: VND_per_bond (đã gồm lãi cộng dồn)
+                    value: VND
+                    volume: bonds
+                    accruedInterest: VND_per_bond
+                    ytm: decimal_per_annum
+                  classification:
+                    RAW:
+                      - matchedVolume
+                      - negotiatedVolume
+                      - totalVolume
+                      - foreignBuyVolume
+                      - foreignSellVolume
+                    DERIVED:
+                      - referencePrice
+                      - openPrice
+                      - highPrice
+                      - lowPrice
+                      - closePrice
+                      - matchedValue
+                      - negotiatedValue
+                      - totalValue
+                    COMPUTED:
+                      - matchedVwap
+                      - negotiatedAvgPrice
+                      - settlementDate
+                      - accruedInterest
+                      - cleanPrice
+                      - ytm
+                      - flag
+                  formula_version:
+                    schedule: 'bond-math-v10: kỳ từ ngày phát hành theo couponFrequencyMonths, ratePct / couponAmount chỉ số chính thức (VSDC công bố → BCB), chưa có → null; estimat…'
+                    accruedInterest: 'bond-math-v10: mệnh giá × lãi suất kỳ × ngày/365, âm khi thanh toán sau ngày chốt'
+                    cleanPrice: 'bond-math-v10: closePrice − accruedInterest'
+                    ytm: 'bond-math-v10: ghép lãi năm, Thực tế/365, Brent; bỏ qua giá lệch > 10% mệnh giá; kỳ chờ giả định giữ mức dự phóng (thả nổi) / kỳ trước / lãi suất tạm…'
+                  terms_basis: BCB
+                  was_restated: false
+                  terms_notice: Số liệu giao dịch và hồ sơ trái phiếu lấy từ hnx.vn. HNX yêu cầu liên hệ Sở trước khi phát hành lại thông tin từ website.
+                  served_from_cache: false
+                  cache_expires_at: '2026-12-30T09:12:28.474Z'
+                  timestamp: '2026-12-30T03:12:28.475Z'
+        '400':
+          description: An invalid query parameter.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+              example:
+                success: false
+                statusCode: 400
+                error:
+                  code: INTERNAL_ERROR
+                  message:
+                    - from must be a valid date
+                meta:
+                  error: Bad Request
+                  statusCode: 400
+                  timestamp: '2026-12-30T03:12:28.000Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: No bond with this ticker on HNX.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+              example:
+                success: false
+                statusCode: 404
+                error:
+                  code: BOND_NOT_FOUND
+                  message: Không có trái phiếu niêm yết HNX mã ZZZ999999
+                meta:
+                  error: Not Found
+                  statusCode: 404
+                  timestamp: '2026-12-30T03:12:28.000Z'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /openapi/v1/market/vn/corporate-bonds/{symbol}/trades:
+    get:
+      operationId: vnCorporateBondMatchedTrades
+      tags:
+        - Bonds
+      summary: Corporate bond matched trades
+      description: |
+        Every matched trade of one bond on one day, newest first: time, price, volume, value and
+        which side initiated it.
+
+        `side` is `M` for buyer-initiated and `B` for seller-initiated, after the Vietnamese *mua*
+        and *bán*. `isComplete` tells you whether the trades add up to the volume HNX published.
+
+        Prices are VND per bond and include accrued interest. History starts on 2026-12-07. A day without matched
+        trades returns `trades: []`.
+
+        Source: KBS (matched trades), HNX (matched volume).
+      x-feature-code: macro_data
+      x-mint:
+        href: /api-reference/bonds/corporate-bond-matched-trades
+      x-api-weight: 2
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          description: Bond ticker on HNX, case-insensitive.
+          schema:
+            type: string
+            example: CII426028
+        - name: date
+          in: query
+          required: false
+          description: Trading day (`YYYY-MM-DD`), Vietnam time, from 2026-12-07. Omit for the latest day with matched trades.
+          schema:
+            type: string
+            format: date
+            example: '2026-12-25'
+      responses:
+        '200':
+          description: Matched trades of the bond on one day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BondTradesResponse'
+              example:
+                success: true
+                statusCode: 200
+                data:
+                  symbol: CII426028
+                  tradeDate: '2026-12-25'
+                  count: 3
+                  totalQuantity: 16
+                  totalValue: 1517990
+                  hnxMatchedVolume: 16
+                  isComplete: true
+                  trades:
+                    - time: '14:13:59'
+                      side: M
+                      sideRaw: B
+                      price: 94800
+                      quantity: 5
+                      value: 474000
+                      cumulativeVolume: 16
+                    - time: '13:58:42'
+                      side: M
+                      sideRaw: B
+                      price: 94899
+                      quantity: 10
+                      value: 948990
+                      cumulativeVolume: 11
+                    - time: '13:00:00'
+                      side: M
+                      sideRaw: B
+                      price: 95000
+                      quantity: 1
+                      value: 95000
+                      cumulativeVolume: 1
+                meta:
+                  source:
+                    - KBS (kbbuddywts.kbsec.com.vn) — lịch sử khớp lệnh trong ngày theo mã
+                  as_of: '2026-12-25'
+                  unit:
+                    price: VND_per_bond (đã gồm lãi cộng dồn)
+                    quantity: bonds
+                    value: VND
+                  classification:
+                    RAW:
+                      - trades[].time
+                      - trades[].sideRaw
+                      - trades[].price
+                      - trades[].quantity
+                      - trades[].cumulativeVolume
+                    DERIVED:
+                      - trades[].side
+                      - trades[].value
+                    COMPUTED:
+                      - count
+                      - totalQuantity
+                      - totalValue
+                      - isComplete
+                  formula_version:
+                    totals: 'v1: count / tổng quantity / tổng value của các lần khớp trong ngày'
+                    isComplete: 'v1: totalQuantity = tổng KL khớp HNX cùng ngày; null khi chưa có số HNX'
+                  was_restated: false
+                  note: 'Từng lần khớp lệnh trong ngày, mới → cũ. Nguồn KBS (bảng giá HNX công khai không có danh sách từng lệnh). side: M = mua chủ động (KBS B), B = bán chủ…'
+                  served_from_cache: false
+                  cache_expires_at: '2026-12-30T03:13:58.503Z'
+                  timestamp: '2026-12-30T03:12:28.503Z'
+        '400':
+          description: An invalid query parameter.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+              example:
+                success: false
+                statusCode: 400
+                error:
+                  code: INTERNAL_ERROR
+                  message:
+                    - date must be a valid date
+                meta:
+                  error: Bad Request
+                  statusCode: 400
+                  timestamp: '2026-12-30T03:12:28.000Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: No bond with this ticker on HNX.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+              example:
+                success: false
+                statusCode: 404
+                error:
+                  code: BOND_NOT_FOUND
+                  message: Không có trái phiếu niêm yết HNX mã ZZZ999999
+                meta:
+                  error: Not Found
+                  statusCode: 404
+                  timestamp: '2026-12-30T03:12:28.000Z'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /openapi/v1/market/vn/corporate-bonds/{symbol}/deals:
+    get:
+      operationId: vnCorporateBondNegotiatedDeals
+      tags:
+        - Bonds
+      summary: Corporate bond negotiated deals
+      description: |
+        Every negotiated (put-through) deal of one bond on one day, oldest first, with the totals
+        and the average price.
+
+        The two parties agree the price between themselves, so do not read it as the market price.
+        `isComplete` tells you whether the deals add up to the volume HNX published.
+
+        Prices are VND per bond. History starts on 2026-12-07. A day without deals returns
+        `deals: []`.
+
+        Source: HNX. `meta.terms_notice` carries the HNX terms of use; check them before you republish
+        these figures.
+      x-feature-code: macro_data
+      x-mint:
+        href: /api-reference/bonds/corporate-bond-negotiated-deals
+      x-api-weight: 2
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          description: Bond ticker on HNX, case-insensitive.
+          schema:
+            type: string
+            example: CII426028
+        - name: date
+          in: query
+          required: false
+          description: Trading day (`YYYY-MM-DD`), Vietnam time, from 2026-12-07. Omit for the latest day with negotiated deals.
+          schema:
+            type: string
+            format: date
+            example: '2026-12-25'
+      responses:
+        '200':
+          description: Negotiated deals of the bond on one day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BondDealsResponse'
+              example:
+                success: true
+                statusCode: 200
+                data:
+                  symbol: CII426028
+                  tradeDate: '2026-12-25'
+                  count: 3
+                  totalQuantity: 354000
+                  totalValue: 40020000000
+                  averagePrice: 113050.847
+                  hnxNegotiatedVolume: 354000
+                  isComplete: true
+                  deals:
+                    - time: '14:08:25'
+                      price: 130000
+                      quantity: 10000
+                      value: 1300000000
+                    - time: '14:08:56'
+                      price: 130000
+                      quantity: 144000
+                      value: 18720000000
+                    - time: '14:25:30'
+                      price: 100000
+                      quantity: 200000
+                      value: 20000000000
+                meta:
+                  source:
+                    - HNX — bảng giá trực tuyến (banggia.hnx.vn), tab Trái phiếu doanh nghiệp và giao dịch thỏa thuận
+                  as_of: '2026-12-25'
+                  unit:
+                    price: VND_per_bond
+                    quantity: bonds
+                    value: VND
+                    time: HH:MM:SS Asia/Ho_Chi_Minh
+                  classification:
+                    RAW:
+                      - time
+                      - quantity
+                    DERIVED:
+                      - price
+                      - value
+                    COMPUTED:
+                      - count
+                      - totalQuantity
+                      - totalValue
+                      - averagePrice
+                  formula_version:
+                    totals: 'v1: count / tổng quantity / tổng value của giao dịch thỏa thuận trong ngày'
+                    averagePrice: 'v1: totalValue / totalQuantity'
+                  was_restated: false
+                  note: HNX chỉ hiện giao dịch thỏa thuận của ngày hiện tại; ngày collector không chạy thì không có.
+                  terms_notice: Số liệu giao dịch và hồ sơ trái phiếu lấy từ hnx.vn. HNX yêu cầu liên hệ Sở trước khi phát hành lại thông tin từ website.
+                  served_from_cache: false
+                  cache_expires_at: '2026-12-30T03:13:58.525Z'
+                  timestamp: '2026-12-30T03:12:28.525Z'
+        '400':
+          description: An invalid query parameter.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+              example:
+                success: false
+                statusCode: 400
+                error:
+                  code: INTERNAL_ERROR
+                  message:
+                    - date must be a valid date
+                meta:
+                  error: Bad Request
+                  statusCode: 400
+                  timestamp: '2026-12-30T03:12:28.000Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: No bond with this ticker on HNX.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+              example:
+                success: false
+                statusCode: 404
+                error:
+                  code: BOND_NOT_FOUND
+                  message: Không có trái phiếu niêm yết HNX mã ZZZ999999
+                meta:
+                  error: Not Found
+                  statusCode: 404
+                  timestamp: '2026-12-30T03:12:28.000Z'
         '429':
           $ref: '#/components/responses/RateLimited'
         '500':
@@ -17605,6 +18942,2257 @@ components:
               $ref: '#/components/schemas/EquityRelatedStocks'
             meta:
               $ref: '#/components/schemas/EquityMeta'
+    BondListItem:
+      type: object
+      description: One corporate bond.
+      required:
+        - symbol
+        - issuerName
+        - issuerNameEn
+        - isin
+        - bondName
+        - issueDate
+        - maturityDate
+        - firstTradingDate
+        - faceValue
+        - listedVolume
+        - outstandingVolume
+        - couponRatePct
+        - couponFrequencyMonths
+        - termsBasis
+        - nextPaymentDate
+        - nextRecordDate
+        - nextRecordStatus
+        - lastTradeDate
+        - lastClosePrice
+        - lastCloseDate
+        - tradingStatus
+        - prospectusUrl
+        - updatedAt
+        - delistedAt
+        - delistReason
+      properties:
+        symbol:
+          type: string
+          description: Bond ticker on HNX.
+          example: CII426028
+        issuerName:
+          type:
+            - string
+            - 'null'
+          description: Issuer name in Vietnamese.
+          example: CTCP Đầu tư Hạ tầng Kỹ Thuật Thành phố Hồ Chí Minh
+        issuerNameEn:
+          type:
+            - string
+            - 'null'
+          description: Issuer name in English.
+          example: Ho Chi Minh City Infrastructure Investment Joint Stock Company
+        isin:
+          type:
+            - string
+            - 'null'
+          description: ISIN registered at VSDC.
+          example: VNCII4260283
+        bondName:
+          type:
+            - string
+            - 'null'
+          description: Name of the bond, often the code the issuer gave it before listing.
+          example: CII425002
+        issueDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Issue date.
+          example: '2026-06-25'
+        maturityDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Maturity date.
+          example: '2041-06-25'
+        firstTradingDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: First trading date on HNX.
+          example: '2026-09-15'
+        faceValue:
+          type:
+            - number
+            - 'null'
+          description: Face value in VND.
+          example: 100000
+        listedVolume:
+          type:
+            - number
+            - 'null'
+          description: Bonds listed.
+          example: 25000000
+        outstandingVolume:
+          type:
+            - number
+            - 'null'
+          description: Bonds outstanding.
+          example: 25000000
+        couponRatePct:
+          type:
+            - number
+            - 'null'
+          description: Coupon rate HNX displays, in % per annum. HNX often still shows the previous period; for the current rate use `summary.currentRatePct` of the bond detail endpoint.
+          example: 10
+        couponFrequencyMonths:
+          type:
+            - integer
+            - 'null'
+          description: Months between two coupon payments.
+          example: 3
+        termsBasis:
+          type:
+            - string
+            - 'null'
+          enum:
+            - BCB
+            - tạm tính
+            - null
+          description: 'Where the coupon terms come from: `BCB` = read from the listing prospectus; `tạm tính` = provisional, built from HNX and VSDC data; `null` = no terms yet, so there is no coupon schedule.'
+          example: BCB
+        nextPaymentDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Next coupon payment date.
+          example: '2027-03-25'
+        nextRecordDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Record date of the next coupon.
+          example: '2027-03-10'
+        nextRecordStatus:
+          type:
+            - string
+            - 'null'
+          enum:
+            - công bố
+            - ước tính
+            - null
+          description: '`công bố` = the record date is announced by VSDC; `ước tính` = estimated by HayInsights.'
+          example: ước tính
+        lastTradeDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Latest session stored for this bond.
+          example: '2026-12-29'
+        lastClosePrice:
+          type:
+            - number
+            - 'null'
+          description: Latest closing price from matched trades, VND per bond, including accrued interest.
+          example: 86000
+        lastCloseDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Session of `lastClosePrice`.
+          example: '2026-12-29'
+        tradingStatus:
+          type:
+            - string
+            - 'null'
+          description: Trading status as HNX words it, in Vietnamese.
+          example: Hoạt động
+        prospectusUrl:
+          type:
+            - string
+            - 'null'
+          format: uri
+          description: Listing prospectus on the HNX website.
+          example: https://owa.hnx.vn/ftp///cims/2026/9_W2/000000016846018_01_BCB_CII_compressed.pdf
+        updatedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: When HayInsights last stored new data for this bond.
+          example: '2026-12-29T14:32:24.701Z'
+        delistedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: When the bond was last seen on the HNX list before it left; `null` while listed.
+        delistReason:
+          type:
+            - string
+            - 'null'
+          enum:
+            - maturity
+            - early_redemption
+            - delisted
+            - unknown
+            - null
+          description: Why it left the exchange; `null` while listed.
+    BondList:
+      type: object
+      description: Corporate bonds listed on HNX on one day.
+      required:
+        - asOf
+        - dataUpdatedAt
+        - dataSince
+        - nextUpdateAt
+        - count
+        - wasRestated
+        - items
+      properties:
+        asOf:
+          type: string
+          format: date
+          description: 'The day the response describes: `asOf`, or today in Vietnam time.'
+          example: '2026-12-30'
+        dataUpdatedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: Newest `updatedAt` in the list.
+          example: '2026-12-29T14:32:24.701Z'
+        dataSince:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: First day the list is available for `asOf`.
+          example: '2026-12-04'
+        nextUpdateAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: When the next end-of-day data is expected.
+          example: '2026-12-30T15:00:00.000Z'
+        count:
+          type: integer
+          description: Number of items.
+          example: 1
+        wasRestated:
+          type: boolean
+          description: '`true` when a source has corrected any figure in the list after first publishing it.'
+          example: false
+        items:
+          type: array
+          description: One entry per bond.
+          items:
+            $ref: '#/components/schemas/BondListItem'
+    BondMeta:
+      description: |
+        Response metadata for corporate bonds. On top of `timestamp`, it says where the
+        numbers came from, their units, and how fresh the response is. A key that does not apply
+        to the endpoint is left out.
+      allOf:
+        - $ref: '#/components/schemas/Meta'
+        - type: object
+          properties:
+            source:
+              type: array
+              description: Data providers, in Vietnamese.
+              items:
+                type: string
+            as_of:
+              type:
+                - string
+                - 'null'
+              description: Date or time the figures refer to.
+              example: '2026-12-25'
+            data_updated_at:
+              type:
+                - string
+                - 'null'
+              format: date-time
+              description: 'Bond list only: same as `data.dataUpdatedAt`.'
+              example: '2026-12-29T14:32:24.701Z'
+            trade_date:
+              type: string
+              format: date
+              description: 'Price board only: same as `data.tradeDate`.'
+              example: '2026-12-25'
+            unit:
+              type: object
+              description: Unit of each group of fields. `decimal_per_annum` is a fraction (`0.1` = 10%), `percent_per_annum` a percentage.
+              additionalProperties: true
+            classification:
+              type: object
+              description: Which fields are `RAW` (as published), `DERIVED` (converted from the source) and `COMPUTED` (calculated by HayInsights).
+              additionalProperties: true
+            formula_version:
+              type: object
+              description: Version of the formula behind computed fields.
+              additionalProperties: true
+            parser_version:
+              type: array
+              description: 'Bond list only: version of the source parsers.'
+              items:
+                type: string
+            terms_basis:
+              type:
+                - string
+                - 'null'
+              enum:
+                - BCB
+                - tạm tính
+                - null
+              description: 'Where the coupon terms come from: `BCB` = read from the listing prospectus; `tạm tính` = provisional, built from HNX and VSDC data; `null` = no terms yet, so there is no coupon schedule.'
+              example: BCB
+            was_restated:
+              type: boolean
+              description: '`true` when a source has corrected a figure in this response after first publishing it.'
+              example: false
+            note:
+              type: string
+              description: Remark on the source, in Vietnamese.
+            terms_notice:
+              type: string
+              description: 'Terms of use of the HNX website, in Vietnamese: HNX asks to be contacted before information from its website is republished.'
+            served_from_cache:
+              type: boolean
+              description: Whether the response was served from cache.
+              example: false
+            cache_expires_at:
+              type:
+                - string
+                - 'null'
+              format: date-time
+              description: When the cached copy expires.
+              example: '2026-12-30T09:12:27.764Z'
+    BondListResponse:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              $ref: '#/components/schemas/BondList'
+            meta:
+              $ref: '#/components/schemas/BondMeta'
+    BondPriceLevel:
+      type: object
+      description: One price level of the order book.
+      required:
+        - price
+        - quantity
+      properties:
+        price:
+          type:
+            - number
+            - 'null'
+          description: VND per bond.
+          example: 86900
+        quantity:
+          type:
+            - number
+            - 'null'
+          description: Bonds waiting at this price.
+          example: 1000
+    BondBoardItem:
+      type: object
+      description: Session figures of one bond. Prices include accrued interest.
+      required:
+        - symbol
+        - tradeDate
+        - fetchedAt
+        - changedAt
+        - isStale
+        - referencePrice
+        - ceilingPrice
+        - floorPrice
+        - bids
+        - asks
+        - lastPrice
+        - lastQuantity
+        - changePct
+        - openPrice
+        - highPrice
+        - lowPrice
+        - closePrice
+        - midPrice
+        - matchedVolume
+        - matchedValue
+        - foreignBuyVolume
+        - foreignSellVolume
+        - hnxYieldPct
+        - statusCodes
+        - bidVolumeTotal
+        - askVolumeTotal
+        - bidPct
+        - negotiated
+        - hnxNegotiatedVolume
+        - hnxNegotiatedValue
+        - negotiatedComplete
+      properties:
+        symbol:
+          type: string
+          description: Bond ticker on HNX.
+          example: CII426028
+        tradeDate:
+          type: string
+          format: date
+          description: Session the figures belong to.
+          example: '2026-12-25'
+        fetchedAt:
+          type: string
+          format: date-time
+          description: Last time the board confirmed these figures.
+          example: '2026-12-25T07:45:00.680Z'
+        changedAt:
+          type: string
+          format: date-time
+          description: When the price or the order book last changed.
+          example: '2026-12-25T07:45:00.680Z'
+        isStale:
+          type: boolean
+          description: '`true` when the row is not from the requested day. Its figures then belong to the earlier session in `tradeDate`.'
+          example: false
+        referencePrice:
+          type:
+            - number
+            - 'null'
+          description: Reference price, VND per bond.
+          example: 91000
+        ceilingPrice:
+          type:
+            - number
+            - 'null'
+          description: Ceiling price, VND per bond.
+        floorPrice:
+          type:
+            - number
+            - 'null'
+          description: Floor price, VND per bond.
+        bids:
+          type: array
+          description: Three best bids, best first. Matched-order book only.
+          items:
+            $ref: '#/components/schemas/BondPriceLevel'
+        asks:
+          type: array
+          description: Three best asks, best first. Matched-order book only.
+          items:
+            $ref: '#/components/schemas/BondPriceLevel'
+        lastPrice:
+          type:
+            - number
+            - 'null'
+          description: Last matched price, VND per bond.
+          example: 94800
+        lastQuantity:
+          type:
+            - number
+            - 'null'
+          description: Bonds in the last matched trade.
+          example: 5
+        changePct:
+          type:
+            - number
+            - 'null'
+          description: Change of the price against the reference price, in %, as HNX publishes it.
+          example: 3.8
+        openPrice:
+          type:
+            - number
+            - 'null'
+          description: Open, VND per bond.
+          example: 95000
+        highPrice:
+          type:
+            - number
+            - 'null'
+          description: High, VND per bond.
+          example: 95000
+        lowPrice:
+          type:
+            - number
+            - 'null'
+          description: Low, VND per bond.
+          example: 94800
+        closePrice:
+          type:
+            - number
+            - 'null'
+          description: Close, VND per bond.
+          example: 94800
+        midPrice:
+          type:
+            - number
+            - 'null'
+          description: Average price on the HNX board, VND per bond.
+          example: 94900
+        matchedVolume:
+          type:
+            - number
+            - 'null'
+          description: Bonds matched since the open.
+          example: 16
+        matchedValue:
+          type:
+            - number
+            - 'null'
+          description: Value matched since the open, VND.
+          example: 1518000
+        foreignBuyVolume:
+          type:
+            - number
+            - 'null'
+          description: Bonds bought by foreign investors.
+        foreignSellVolume:
+          type:
+            - number
+            - 'null'
+          description: Bonds sold by foreign investors.
+        hnxYieldPct:
+          type:
+            - number
+            - 'null'
+          description: Yield published by HNX, in % per annum.
+          example: 10.7222
+        statusCodes:
+          type: object
+          description: Raw status codes of the HNX board.
+          additionalProperties:
+            type: string
+        bidVolumeTotal:
+          type: number
+          description: Sum of the three bid quantities.
+          example: 1300
+        askVolumeTotal:
+          type: number
+          description: Sum of the three ask quantities.
+          example: 4785
+        bidPct:
+          type:
+            - number
+            - 'null'
+          description: Bid share of the two totals, in %; `null` when the book is empty.
+          example: 21.36
+        negotiated:
+          type:
+            - object
+            - 'null'
+          description: Negotiated (put-through) deals of the day, added up from the board; `null` when there are none.
+          required:
+            - count
+            - totalQuantity
+            - totalValue
+            - lastDealTime
+          properties:
+            count:
+              type: integer
+              description: Number of deals.
+              example: 3
+            totalQuantity:
+              type: number
+              description: Bonds.
+              example: 354000
+            totalValue:
+              type: number
+              description: VND.
+              example: 40020000000
+            lastDealTime:
+              type: string
+              description: Time of the last deal, Vietnam time.
+              example: '14:25:30'
+        hnxNegotiatedVolume:
+          type:
+            - number
+            - 'null'
+          description: Official end-of-day negotiated volume; `null` until HNX publishes it (about 18:00 Vietnam time).
+          example: 354000
+        hnxNegotiatedValue:
+          type:
+            - number
+            - 'null'
+          description: Official end-of-day negotiated value, VND.
+          example: 40020000000
+        negotiatedComplete:
+          type:
+            - boolean
+            - 'null'
+          description: Whether `negotiated` adds up to `hnxNegotiatedVolume`; `null` before HNX publishes it.
+          example: true
+    BondBoard:
+      type: object
+      description: Price board of all bonds for one day.
+      required:
+        - tradeDate
+        - dataUpdatedAt
+        - count
+        - items
+      properties:
+        tradeDate:
+          type: string
+          format: date
+          description: Trading day of the board.
+          example: '2026-12-25'
+        dataUpdatedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: Last time any row was confirmed.
+          example: '2026-12-25T07:45:00.680Z'
+        count:
+          type: integer
+          description: Number of items.
+          example: 1
+        items:
+          type: array
+          description: One entry per bond.
+          items:
+            $ref: '#/components/schemas/BondBoardItem'
+    BondBoardResponse:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              $ref: '#/components/schemas/BondBoard'
+            meta:
+              $ref: '#/components/schemas/BondMeta'
+    BondInfo:
+      type: object
+      description: Terms of the bond. Descriptive texts are in Vietnamese, as in the prospectus.
+      required:
+        - symbol
+        - isin
+        - bondName
+        - issueCode
+        - issuerName
+        - issuerTicker
+        - issuerGroup
+        - offeringForm
+        - market
+        - status
+        - tradingStatus
+        - eligibleInvestorsType
+        - call
+        - purpose
+        - debtType
+        - secured
+        - securityDescription
+        - ratingTerms
+        - issueDate
+        - maturityDate
+        - tenorYears
+        - faceValue
+        - issuedVolume
+        - issueValue
+        - outstandingVolume
+        - couponType
+        - couponFormulaText
+        - currentRatePct
+        - appliedRatesText
+        - paymentFrequencyText
+        - dayCountText
+        - lastPaymentDate
+        - nextPaymentDate
+        - lastRecordDate
+        - nextRecordDate
+        - callOption
+        - putOption
+        - conversion
+        - security
+        - rating
+        - eligibleInvestors
+        - priceConvention
+        - settlement
+        - agents
+        - openItems
+        - sources
+        - sourceName
+        - documentType
+        - sourceUrl
+        - couponTerms
+        - couponFrequencyMonths
+        - scheduleAnchorDate
+        - dayCountDenominator
+        - recordDateLagDays
+      properties:
+        symbol:
+          type: string
+          description: Bond ticker on HNX.
+          example: CII426028
+        isin:
+          type:
+            - string
+            - 'null'
+          description: ISIN.
+          example: VNBAB1240167
+        bondName:
+          type:
+            - string
+            - 'null'
+          description: Name of the bond.
+          example: BAB201-08C
+        issueCode:
+          type: string
+          description: Code the issuer gave the issue before listing; the HNX ticker when there is none.
+          example: BAB201-08C
+        issuerName:
+          type:
+            - string
+            - 'null'
+          description: Issuer.
+          example: Ngân hàng TMCP Bắc Á (BAC A BANK)
+        issuerTicker:
+          type:
+            - string
+            - 'null'
+          description: Stock ticker of the issuer; `null` when its shares are not listed.
+          example: BAB
+        issuerGroup:
+          type:
+            - string
+            - 'null'
+          description: Industry of the issuer, in Vietnamese.
+          example: Ngân hàng
+        offeringForm:
+          type: string
+          description: '`Công chúng` = public offering.'
+          example: Công chúng
+        market:
+          type: string
+          description: Market.
+          example: HNX - Niêm yết
+        status:
+          type: string
+          enum:
+            - Đang lưu hành
+            - Đã đáo hạn
+            - Hủy đăng ký
+          description: '`Đang lưu hành` outstanding, `Đã đáo hạn` matured, `Hủy đăng ký` deregistered.'
+          example: Đang lưu hành
+        tradingStatus:
+          type:
+            - string
+            - 'null'
+          description: Trading status as HNX words it.
+          example: Hoạt động
+        eligibleInvestorsType:
+          type:
+            - string
+            - 'null'
+          enum:
+            - Tất cả NĐT
+            - NĐT chuyên nghiệp
+            - null
+          description: '`Tất cả NĐT` = all investors; `NĐT chuyên nghiệp` = professional investors only.'
+          example: Tất cả NĐT
+        call:
+          type: object
+          description: Early redemption by the issuer, read from `callOption`.
+          required:
+            - callable
+            - earliestDate
+            - method
+            - pricePct
+          properties:
+            callable:
+              type:
+                - string
+                - 'null'
+              description: '`Có` yes, `Không` no.'
+              example: Có
+            earliestDate:
+              type:
+                - string
+                - 'null'
+              format: date
+              description: Earliest redemption date; `null` when the terms give none.
+              example: '2027-06-17'
+            method:
+              type:
+                - string
+                - 'null'
+              description: Whole or part, in Vietnamese.
+              example: Toàn bộ
+            pricePct:
+              type:
+                - number
+                - 'null'
+              description: Redemption price, % of face value.
+              example: 100
+        purpose:
+          type:
+            - string
+            - 'null'
+          description: Use of proceeds, in Vietnamese.
+        debtType:
+          type:
+            - string
+            - 'null'
+          description: Ranking of the debt.
+          example: Nợ thứ cấp (Subordinated / Tier 2)
+        secured:
+          type:
+            - string
+            - 'null'
+          enum:
+            - Có
+            - Có (một phần)
+            - Không
+            - null
+          description: 'Whether the bond is secured: `Có` yes, `Có (một phần)` partly, `Không` no.'
+          example: Không
+        securityDescription:
+          type:
+            - string
+            - 'null'
+          description: Collateral of a secured bond.
+        ratingTerms:
+          type: object
+          description: Credit rating, read from `rating`.
+          required:
+            - result
+            - agency
+            - date
+          properties:
+            result:
+              type:
+                - string
+                - 'null'
+              description: Grade. `(nhà phát hành)` = the issuer is rated, not the bond; `Không có` = the prospectus says there is no rating.
+              example: A- (nhà phát hành)
+            agency:
+              type:
+                - string
+                - 'null'
+              description: Rating agency.
+              example: FiinRatings
+            date:
+              type:
+                - string
+                - 'null'
+              format: date
+              description: Date of the rating.
+              example: '2024-04-01'
+        issueDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Issue date.
+          example: '2024-06-17'
+        maturityDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Maturity date.
+          example: '2032-06-17'
+        tenorYears:
+          type:
+            - number
+            - 'null'
+          description: Tenor in years.
+          example: 8
+        faceValue:
+          type:
+            - number
+            - 'null'
+          description: Face value, VND.
+          example: 100000
+        issuedVolume:
+          type:
+            - number
+            - 'null'
+          description: Bonds issued.
+          example: 5000000
+        issueValue:
+          type:
+            - number
+            - 'null'
+          description: Issue value, VND.
+          example: 500000000000
+        outstandingVolume:
+          type:
+            - number
+            - 'null'
+          description: Bonds outstanding.
+          example: 5000000
+        couponType:
+          type: string
+          enum:
+            - Cố định
+            - Thả nổi
+            - Hỗn hợp
+            - Chưa khai báo
+          description: '`Cố định` fixed, `Thả nổi` floating, `Hỗn hợp` mixed, `Chưa khai báo` not known yet.'
+          example: Thả nổi
+        couponFormulaText:
+          type: string
+          description: Coupon formula in words.
+        currentRatePct:
+          type:
+            - number
+            - 'null'
+          description: Rate of the running period, % per annum.
+          example: 8.8
+        appliedRatesText:
+          type: string
+          description: Rates announced so far.
+        paymentFrequencyText:
+          type: string
+          description: Payment frequency in words.
+        dayCountText:
+          type: string
+          description: Day count. `Thực tế/365` = actual/365.
+          example: Thực tế/365
+        lastPaymentDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Previous payment date.
+          example: '2026-06-17'
+        nextPaymentDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Next payment date.
+          example: '2027-06-17'
+        lastRecordDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Previous record date.
+          example: '2026-06-03'
+        nextRecordDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Next record date.
+          example: '2027-06-04'
+        callOption:
+          type:
+            - string
+            - 'null'
+          description: Issuer call, full wording.
+        putOption:
+          type:
+            - string
+            - 'null'
+          description: Holder put, full wording.
+        conversion:
+          type:
+            - string
+            - 'null'
+          description: Conversion right; `null` when there is none.
+        security:
+          type:
+            - string
+            - 'null'
+          description: Security, full wording.
+        rating:
+          type:
+            - string
+            - 'null'
+          description: Credit rating, full wording.
+        eligibleInvestors:
+          type:
+            - string
+            - 'null'
+          description: Eligible investors, full wording.
+        priceConvention:
+          type:
+            - string
+            - 'null'
+          description: How prices are quoted.
+        settlement:
+          type:
+            - string
+            - 'null'
+          description: Settlement.
+        agents:
+          type:
+            - string
+            - 'null'
+          description: Advisers, agents and depository.
+        openItems:
+          type: string
+          description: Points still estimated or not confirmed; empty when there are none.
+        sources:
+          type: string
+          description: Sections of the documents used.
+        sourceName:
+          type:
+            - string
+            - 'null'
+          description: Source of the terms.
+          example: HNX
+        documentType:
+          type:
+            - string
+            - 'null'
+          description: Type of source document.
+          example: Bản cáo bạch niêm yết
+        sourceUrl:
+          type:
+            - string
+            - 'null'
+          format: uri
+          description: Source document.
+        couponTerms:
+          type: object
+          description: 'Coupon terms split into fields: the fixed part (`fixedFrom`, `fixedTo`, `fixedRatePct`), the floating part (`floatingFrom`, `floatingTo`, `referenceBanks`, `referenceTermMonths`, `referenceMethod`), up to two margins (`margin1*`, `margin2*`), `fixingRule` and `note`. A part the bond does not have is `null`.'
+          additionalProperties: true
+        couponFrequencyMonths:
+          type:
+            - integer
+            - 'null'
+          description: Months between two coupon payments.
+          example: 12
+        scheduleAnchorDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Date the schedule is counted from.
+          example: '2024-06-17'
+        dayCountDenominator:
+          type: integer
+          description: Days in a year for interest.
+          example: 365
+        recordDateLagDays:
+          type:
+            - integer
+            - 'null'
+          description: Days between record date and payment date used for estimates.
+          example: 11
+    BondCouponSegment:
+      type: object
+      description: A run of coupon periods that share one formula.
+      required:
+        - id
+        - fromPeriod
+        - toPeriod
+        - rateType
+        - fixedRatePct
+        - referenceRateCode
+        - marginPct
+        - fixingLagBusinessDays
+        - roundingMode
+        - roundingDecimalsPct
+        - capPct
+        - floorPct
+        - effectiveFrom
+        - source
+        - description
+      properties:
+        id:
+          type: integer
+          description: Segment number; `schedule[].segmentId` points here.
+          example: 1
+        fromPeriod:
+          type: integer
+          description: First period.
+          example: 1
+        toPeriod:
+          type: integer
+          description: Last period.
+          example: 5
+        rateType:
+          type: string
+          enum:
+            - fixed
+            - floating
+          description: Fixed or floating.
+          example: floating
+        fixedRatePct:
+          type:
+            - number
+            - 'null'
+          description: Fixed rate, % per annum.
+        referenceRateCode:
+          type:
+            - string
+            - 'null'
+          description: Reference rate; see `referenceRates`.
+          example: BACABANK_TK12M
+        marginPct:
+          type:
+            - number
+            - 'null'
+          description: Margin over the reference rate, % per annum.
+          example: 1.9
+        fixingLagBusinessDays:
+          type:
+            - integer
+            - 'null'
+          description: Business days before the period starts on which the reference rate is read.
+          example: 7
+        roundingMode:
+          type:
+            - string
+            - 'null'
+          enum:
+            - up
+            - half_up
+            - none
+            - null
+          description: How the reference rate is rounded.
+          example: none
+        roundingDecimalsPct:
+          type:
+            - integer
+            - 'null'
+          description: Decimals kept when rounding.
+        capPct:
+          type:
+            - number
+            - 'null'
+          description: Cap, % per annum.
+        floorPct:
+          type:
+            - number
+            - 'null'
+          description: Floor, % per annum.
+        effectiveFrom:
+          type: string
+          format: date
+          description: Date the terms apply from.
+          example: '2024-06-17'
+        source:
+          type: string
+          description: Where the prospectus says so, in Vietnamese.
+        description:
+          type: string
+          description: The formula in words, in Vietnamese.
+        stepCondition:
+          type:
+            - string
+            - 'null'
+          description: 'Only on a stepped-up margin: the condition for it, in Vietnamese; `null` when there is none.'
+    BondCouponPeriod:
+      type: object
+      description: One coupon period.
+      required:
+        - period
+        - accrualStart
+        - accrualEnd
+        - paymentDate
+        - accrualDays
+        - segmentId
+        - rateType
+        - fixingDate
+        - referenceRatePct
+        - referenceAsOfDate
+        - rateFormulaPct
+        - rateAnnouncedPct
+        - rateAppliedPct
+        - rateDiffPct
+        - rateStatus
+        - couponAmount
+        - principalAmount
+        - recordDate
+        - recordDateStatus
+        - periodStatus
+        - flags
+        - rateSource
+        - remainingPeriods
+        - paymentContent
+        - marginPct
+        - referenceRateRoundedPct
+        - referenceDetail
+        - noticeUrl
+        - periodStatusText
+        - announced
+        - officialCouponPct
+        - publisher
+        - publisherOrg
+        - publisherUrl
+        - selfComputedNote
+      properties:
+        period:
+          type: integer
+          description: Period number, from 1.
+          example: 2
+        accrualStart:
+          type: string
+          format: date
+          description: First day of the period.
+          example: '2025-06-17'
+        accrualEnd:
+          type: string
+          format: date
+          description: End of the period, exclusive.
+          example: '2026-06-17'
+        paymentDate:
+          type: string
+          format: date
+          description: Payment date.
+          example: '2026-06-17'
+        accrualDays:
+          type: integer
+          description: Days in the period.
+          example: 365
+        segmentId:
+          type:
+            - integer
+            - 'null'
+          description: Coupon segment the period belongs to.
+          example: 1
+        rateType:
+          type:
+            - string
+            - 'null'
+          enum:
+            - fixed
+            - floating
+            - null
+          description: Fixed or floating.
+          example: floating
+        fixingDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Day the reference rate is read.
+          example: '2025-06-06'
+        referenceRatePct:
+          type:
+            - number
+            - 'null'
+          description: Reference rate used, % per annum.
+          example: 5.7
+        referenceAsOfDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Date of that reference rate.
+          example: '2025-06-06'
+        rateFormulaPct:
+          type:
+            - number
+            - 'null'
+          description: Rate from the formula, % per annum.
+          example: 7.6
+        rateAnnouncedPct:
+          type:
+            - number
+            - 'null'
+          description: Rate announced through VSDC, % per annum; `null` until announced.
+          example: 7.7
+        rateAppliedPct:
+          type:
+            - number
+            - 'null'
+          description: 'Rate behind `couponAmount`, % per annum: announced, else stated in the terms, else the formula. Read it together with `rateStatus`.'
+          example: 7.7
+        rateDiffPct:
+          type:
+            - number
+            - 'null'
+          description: Announced rate minus formula rate, in percentage points.
+          example: 0.1
+        rateStatus:
+          type: string
+          enum:
+            - announced
+            - stated
+            - computed
+            - projected
+            - pending
+          description: '`announced` by VSDC; `stated` in the terms; `computed` by HayInsights from a fixed rate or the reference rate on the fixing date; `projected` from the latest reference rate because the fixing date has not come; `pending` = no rate yet.'
+          example: announced
+        couponAmount:
+          type:
+            - number
+            - 'null'
+          description: Coupon, VND per bond.
+          example: 7700
+        principalAmount:
+          type: number
+          description: Principal repaid with this payment, VND per bond.
+          example: 0
+        recordDate:
+          type: string
+          format: date
+          description: Record date.
+          example: '2026-06-03'
+        recordDateStatus:
+          type: string
+          enum:
+            - announced
+            - estimated
+          description: Announced by VSDC or estimated by HayInsights.
+          example: announced
+        periodStatus:
+          type: string
+          enum:
+            - paid
+            - running
+            - upcoming
+          description: '`paid` = the payment date has passed.'
+          example: paid
+        flags:
+          type: array
+          description: '`RATE_MISMATCH` when the announced rate differs from the formula rate.'
+          items:
+            type: string
+        rateSource:
+          type: string
+          description: Where the rate comes from, in Vietnamese.
+          example: VSDC 7.7%
+        remainingPeriods:
+          type: integer
+          description: Periods left after this one.
+          example: 6
+        paymentContent:
+          type: string
+          enum:
+            - Lãi
+            - Lãi + gốc
+            - Lãi + gốc (đáo hạn)
+          description: 'What is paid: `Lãi` interest, `Lãi + gốc` interest and principal, `Lãi + gốc (đáo hạn)` interest and principal at maturity.'
+          example: Lãi
+        marginPct:
+          type:
+            - number
+            - 'null'
+          description: Margin of a floating period, % per annum.
+          example: 1.9
+        referenceRateRoundedPct:
+          type:
+            - number
+            - 'null'
+          description: Reference rate after rounding, % per annum.
+          example: 5.7
+        referenceDetail:
+          type:
+            - string
+            - 'null'
+          description: Rate of each reference bank.
+          example: BAB(5.7%)
+        noticeUrl:
+          type:
+            - string
+            - 'null'
+          format: uri
+          description: VSDC notice for the period.
+          example: https://vsdc.vn/vi/ad/196049
+        periodStatusText:
+          type: string
+          description: Status in Vietnamese.
+          example: Đã thanh toán
+        announced:
+          type: boolean
+          description: Whether VSDC has published a notice for the period.
+          example: true
+        officialCouponPct:
+          type:
+            - number
+            - 'null'
+          description: 'Official rate only, % per annum: VSDC, or the prospectus. `null` when the rate is computed or projected.'
+          example: 7.7
+        publisher:
+          type:
+            - string
+            - 'null'
+          enum:
+            - VSDC
+            - TCPH
+            - null
+          description: 'Who published the official rate: `VSDC`, or `TCPH` for the issuer.'
+          example: VSDC
+        publisherOrg:
+          type:
+            - string
+            - 'null'
+          description: Name of the publisher.
+        publisherUrl:
+          type:
+            - string
+            - 'null'
+          format: uri
+          description: Document of the official rate.
+          example: https://vsdc.vn/vi/ad/196049
+        selfComputedNote:
+          type:
+            - string
+            - 'null'
+          description: Remark on a rate computed by HayInsights, in Vietnamese; otherwise `null`.
+    BondDetail:
+      type: object
+      description: Terms, coupon schedule and trading history of one bond.
+      required:
+        - asOf
+        - symbol
+        - termsBasis
+        - info
+        - summary
+        - couponSegments
+        - referenceRates
+        - referenceSeries
+        - schedule
+        - legacySchedule
+        - daily
+        - ticks
+        - checks
+        - holidays
+        - notes
+        - formulaVersion
+        - wasRestated
+      properties:
+        asOf:
+          type: string
+          format: date
+          description: 'The day the response describes: `asOf`, or today in Vietnam time.'
+          example: '2026-12-30'
+        symbol:
+          type: string
+          description: Bond ticker on HNX.
+          example: CII426028
+        termsBasis:
+          type:
+            - string
+            - 'null'
+          enum:
+            - BCB
+            - tạm tính
+            - null
+          description: 'Where the coupon terms come from: `BCB` = read from the listing prospectus; `tạm tính` = provisional, built from HNX and VSDC data; `null` = no terms yet, so there is no coupon schedule.'
+          example: BCB
+        info:
+          $ref: '#/components/schemas/BondInfo'
+        summary:
+          type:
+            - object
+            - 'null'
+          description: Where the bond stands today; `null` without terms.
+          required:
+            - couponType
+            - periodCount
+            - currentPeriod
+            - currentRatePct
+            - nextPaymentDate
+            - nextCouponAmount
+            - nextRecordDate
+            - termsCheck
+            - projectedPeriod
+            - projectedRatePct
+            - projectedCouponAmount
+          properties:
+            couponType:
+              type: string
+              description: Same values as `info.couponType`.
+              example: Thả nổi
+            periodCount:
+              type: integer
+              description: Number of coupon periods.
+              example: 8
+            currentPeriod:
+              type:
+                - integer
+                - 'null'
+              description: Running period.
+              example: 3
+            currentRatePct:
+              type:
+                - number
+                - 'null'
+              description: 'Rate of the running period, % per annum. For a floating period it may be a HayInsights estimate: check `rateStatus` of that period in `schedule`. `computed` and `projected` are not official and can differ from the rate VSDC announces later. `null` when not known yet.'
+              example: 8.8
+            nextPaymentDate:
+              type:
+                - string
+                - 'null'
+              format: date
+              description: Next payment date.
+              example: '2027-06-17'
+            nextCouponAmount:
+              type:
+                - number
+                - 'null'
+              description: Next coupon, VND per bond.
+              example: 8800
+            nextRecordDate:
+              type:
+                - string
+                - 'null'
+              format: date
+              description: Next record date.
+              example: '2027-06-04'
+            termsCheck:
+              type: string
+              description: '`OK`, or what is inconsistent in the terms.'
+              example: OK
+            projectedPeriod:
+              type:
+                - integer
+                - 'null'
+              description: Period with a projected rate.
+              example: 4
+            projectedRatePct:
+              type:
+                - number
+                - 'null'
+              description: Projected rate, % per annum.
+              example: 8.5
+            projectedCouponAmount:
+              type:
+                - number
+                - 'null'
+              description: Projected coupon, VND per bond.
+              example: 8523.288
+        couponSegments:
+          type: array
+          description: Coupon formula by run of periods.
+          items:
+            $ref: '#/components/schemas/BondCouponSegment'
+        referenceRates:
+          type: array
+          description: Reference rates of the floating periods.
+          items:
+            type: object
+            description: One reference rate.
+            required:
+              - code
+              - description
+              - banks
+              - termMonths
+              - latestRatePct
+              - latestDate
+            properties:
+              code:
+                type: string
+                description: Code.
+                example: BACABANK_TK12M
+              description:
+                type: string
+                description: Definition in the prospectus, in Vietnamese.
+              banks:
+                type: array
+                description: Banks whose deposit rates are averaged.
+                items:
+                  type: string
+              termMonths:
+                type: integer
+                description: Deposit term in months.
+                example: 12
+              latestRatePct:
+                type:
+                  - number
+                  - 'null'
+                description: Latest value, % per annum.
+                example: 6.6
+              latestDate:
+                type:
+                  - string
+                  - 'null'
+                format: date
+                description: Date of the latest value.
+                example: '2026-12-30'
+        referenceSeries:
+          type: array
+          description: Daily history of the reference rate.
+          items:
+            type: object
+            description: One day.
+            required:
+              - code
+              - date
+              - ratePct
+              - components
+            properties:
+              code:
+                type: string
+                description: Reference rate.
+                example: BACABANK_TK12M
+              date:
+                type: string
+                format: date
+                description: Day.
+                example: '2024-04-18'
+              ratePct:
+                type: number
+                description: '% per annum.'
+                example: 4.6
+              components:
+                type: object
+                description: Rate of each bank, % per annum.
+                additionalProperties:
+                  type: number
+        schedule:
+          type: array
+          description: Every coupon period, from the first to maturity.
+          items:
+            $ref: '#/components/schemas/BondCouponPeriod'
+        legacySchedule:
+          type: array
+          description: The same periods in the older format, kept for reconciliation. Use `schedule`.
+          items:
+            type: object
+            description: One period.
+            additionalProperties: true
+        daily:
+          type: array
+          description: Daily prices, oldest first. The daily prices endpoint returns more fields.
+          items:
+            type: object
+            description: One session.
+            required:
+              - date
+              - openPrice
+              - highPrice
+              - lowPrice
+              - closePrice
+              - matchedVolume
+              - matchedValue
+              - negotiatedVolume
+              - negotiatedValue
+              - referencePrice
+              - settlementDate
+              - accruedInterest
+              - cleanPrice
+              - ytm
+              - note
+            properties:
+              date:
+                type: string
+                format: date
+                description: Session.
+                example: '2026-12-25'
+              openPrice:
+                type:
+                  - number
+                  - 'null'
+                description: Open, VND per bond.
+              highPrice:
+                type:
+                  - number
+                  - 'null'
+                description: High, VND per bond.
+              lowPrice:
+                type:
+                  - number
+                  - 'null'
+                description: Low, VND per bond.
+              closePrice:
+                type:
+                  - number
+                  - 'null'
+                description: Close, VND per bond.
+              matchedVolume:
+                type:
+                  - number
+                  - 'null'
+                description: Bonds matched.
+              matchedValue:
+                type:
+                  - number
+                  - 'null'
+                description: VND.
+              negotiatedVolume:
+                type:
+                  - number
+                  - 'null'
+                description: Bonds in negotiated deals.
+              negotiatedValue:
+                type:
+                  - number
+                  - 'null'
+                description: VND.
+              referencePrice:
+                type:
+                  - number
+                  - 'null'
+                description: Reference price, VND per bond.
+              settlementDate:
+                type:
+                  - string
+                  - 'null'
+                format: date
+                description: Settlement date.
+              accruedInterest:
+                type:
+                  - number
+                  - 'null'
+                description: VND per bond.
+              cleanPrice:
+                type:
+                  - number
+                  - 'null'
+                description: Clean price, VND per bond.
+              ytm:
+                type:
+                  - number
+                  - 'null'
+                description: Yield to maturity, decimal fraction per annum.
+              note:
+                type:
+                  - string
+                  - 'null'
+                description: Remark, in Vietnamese.
+        ticks:
+          type: array
+          description: Every matched trade and negotiated deal stored, oldest first.
+          items:
+            type: object
+            description: One trade.
+            required:
+              - time
+              - price
+              - quantity
+              - kind
+              - side
+              - source
+            properties:
+              time:
+                type: string
+                description: '`YYYY-MM-DD HH:MM:SS`, Vietnam time.'
+                example: '2026-12-07 09:00:01'
+              price:
+                type: number
+                description: VND per bond.
+                example: 104300
+              quantity:
+                type: number
+                description: Bonds.
+                example: 100
+              kind:
+                type: string
+                enum:
+                  - matched
+                  - negotiated
+                description: Type of trade.
+                example: negotiated
+              side:
+                type:
+                  - string
+                  - 'null'
+                description: '`M` buyer-initiated, `B` seller-initiated; `null` for negotiated deals.'
+              source:
+                type: string
+                description: Source, in Vietnamese.
+        checks:
+          type: array
+          description: Cross-checks between HNX, VSDC and the prospectus.
+          items:
+            type: object
+            description: One check.
+            required:
+              - field
+              - result
+              - observed
+              - document
+              - location
+            properties:
+              field:
+                type: string
+                description: What is compared, in Vietnamese.
+              result:
+                type: string
+                description: Outcome, in Vietnamese.
+              observed:
+                type: string
+                description: Value observed, in Vietnamese.
+              document:
+                type: string
+                description: Value in the document, in Vietnamese.
+              location:
+                type: string
+                description: Where, in Vietnamese.
+        holidays:
+          type: array
+          description: Holidays used to build the schedule.
+          items:
+            type: object
+            description: One holiday.
+            required:
+              - date
+              - name
+            properties:
+              date:
+                type: string
+                format: date
+                description: Date.
+                example: '2023-01-01'
+              name:
+                type: string
+                description: Name, in Vietnamese.
+                example: Tết Dương lịch
+        notes:
+          type: array
+          description: Notes on scope, sources and units.
+          items:
+            type: object
+            description: One note.
+            required:
+              - section
+              - text
+            properties:
+              section:
+                type: string
+                description: Topic, in Vietnamese.
+                example: Phạm vi
+              text:
+                type: string
+                description: Text, in Vietnamese.
+        formulaVersion:
+          type: string
+          description: Version of the formulas behind computed figures.
+          example: tpdn-workbook-v14 (bond-math-v10)
+        wasRestated:
+          type: boolean
+          description: '`true` when a source has corrected the notices, terms or prices behind this response after first publishing it.'
+          example: false
+    BondDetailResponse:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              $ref: '#/components/schemas/BondDetail'
+            meta:
+              $ref: '#/components/schemas/BondMeta'
+    BondDailyPoint:
+      type: object
+      description: One trading session. Prices are VND per bond and include accrued interest.
+      required:
+        - date
+        - referencePrice
+        - openPrice
+        - highPrice
+        - lowPrice
+        - closePrice
+        - matchedVolume
+        - matchedValue
+        - negotiatedVolume
+        - negotiatedValue
+        - totalVolume
+        - totalValue
+        - matchedVwap
+        - negotiatedAvgPrice
+        - foreignBuyVolume
+        - foreignSellVolume
+        - settlementDate
+        - accruedInterest
+        - cleanPrice
+        - ytm
+        - flag
+        - notes
+        - knowledgeAt
+        - wasRestated
+      properties:
+        date:
+          type: string
+          format: date
+          description: Session.
+          example: '2026-12-25'
+        referencePrice:
+          type:
+            - number
+            - 'null'
+          description: Reference price, VND per bond.
+          example: 91000
+        openPrice:
+          type:
+            - number
+            - 'null'
+          description: Open, VND per bond.
+          example: 95000
+        highPrice:
+          type:
+            - number
+            - 'null'
+          description: High, VND per bond.
+          example: 95000
+        lowPrice:
+          type:
+            - number
+            - 'null'
+          description: Low, VND per bond.
+          example: 94800
+        closePrice:
+          type:
+            - number
+            - 'null'
+          description: Close; `null` on a session without matched trades, VND per bond.
+          example: 94800
+        matchedVolume:
+          type:
+            - number
+            - 'null'
+          description: Bonds matched.
+          example: 16
+        matchedValue:
+          type:
+            - number
+            - 'null'
+          description: Matched value, VND.
+          example: 1517990
+        negotiatedVolume:
+          type:
+            - number
+            - 'null'
+          description: Bonds traded in negotiated deals.
+          example: 354000
+        negotiatedValue:
+          type:
+            - number
+            - 'null'
+          description: Negotiated value, VND.
+          example: 40020000000
+        totalVolume:
+          type:
+            - number
+            - 'null'
+          description: Matched plus negotiated volume.
+          example: 354016
+        totalValue:
+          type:
+            - number
+            - 'null'
+          description: Matched plus negotiated value, VND.
+          example: 40021517990
+        matchedVwap:
+          type:
+            - number
+            - 'null'
+          description: Average matched price, weighted by volume, VND per bond.
+          example: 94874.375
+        negotiatedAvgPrice:
+          type:
+            - number
+            - 'null'
+          description: Average negotiated price, weighted by volume, VND per bond.
+          example: 113050.847
+        foreignBuyVolume:
+          type:
+            - number
+            - 'null'
+          description: Bonds bought by foreign investors.
+        foreignSellVolume:
+          type:
+            - number
+            - 'null'
+          description: Bonds sold by foreign investors.
+        settlementDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Settlement date (T+1) used for accrued interest.
+          example: '2026-12-28'
+        accruedInterest:
+          type:
+            - number
+            - 'null'
+          description: Accrued interest at settlement, VND per bond. Negative when the trade settles after the record date.
+          example: 82.192
+        cleanPrice:
+          type:
+            - number
+            - 'null'
+          description: '`closePrice` minus `accruedInterest`, VND per bond.'
+          example: 94717.808
+        ytm:
+          type:
+            - number
+            - 'null'
+          description: 'Yield to maturity as a **decimal fraction** per annum: `0.100005` is 10.0005%. `null` without a matched price, without terms, or when the price is more than 10% away from face value.'
+          example: 0.100005
+        flag:
+          type:
+            - string
+            - 'null'
+          description: Remark on the valuation, in Vietnamese; `null` when there is none.
+        notes:
+          type: array
+          description: Remarks on the source figures, in Vietnamese.
+          items:
+            type: string
+        knowledgeAt:
+          type: string
+          format: date-time
+          description: When HayInsights stored this version of the session. `asOf` compares against it.
+          example: '2026-12-25T14:02:24.865Z'
+        wasRestated:
+          type: boolean
+          description: '`true` when a source has corrected this session after first publishing it.'
+          example: false
+    BondDailyPrices:
+      type: object
+      description: Daily prices of one bond.
+      required:
+        - asOf
+        - symbol
+        - termsBasis
+        - latestDate
+        - wasRestated
+        - points
+      properties:
+        asOf:
+          type: string
+          format: date
+          description: 'The day the response describes: `asOf`, or today in Vietnam time.'
+          example: '2026-12-30'
+        symbol:
+          type: string
+          description: Bond ticker on HNX.
+          example: CII426028
+        termsBasis:
+          type:
+            - string
+            - 'null'
+          enum:
+            - BCB
+            - tạm tính
+            - null
+          description: 'Where the coupon terms come from: `BCB` = read from the listing prospectus; `tạm tính` = provisional, built from HNX and VSDC data; `null` = no terms yet, so there is no coupon schedule.'
+          example: BCB
+        latestDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Last session in `points`.
+          example: '2026-12-25'
+        wasRestated:
+          type: boolean
+          description: '`true` when a source has corrected any session in the response after first publishing it.'
+          example: false
+        points:
+          type: array
+          description: One entry per session, oldest first.
+          items:
+            $ref: '#/components/schemas/BondDailyPoint'
+    BondDailyPricesResponse:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              $ref: '#/components/schemas/BondDailyPrices'
+            meta:
+              $ref: '#/components/schemas/BondMeta'
+    BondTrades:
+      type: object
+      description: Matched trades of one bond on one day.
+      required:
+        - symbol
+        - tradeDate
+        - count
+        - totalQuantity
+        - totalValue
+        - hnxMatchedVolume
+        - isComplete
+        - trades
+      properties:
+        symbol:
+          type: string
+          description: Bond ticker on HNX.
+          example: CII426028
+        tradeDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Day of the list; `null` when no such trade has ever been stored for this bond.
+          example: '2026-12-25'
+        count:
+          type: integer
+          description: Number of entries.
+          example: 3
+        totalQuantity:
+          type: number
+          description: Bonds, all entries.
+          example: 16
+        totalValue:
+          type: number
+          description: VND, all entries.
+        hnxMatchedVolume:
+          type:
+            - number
+            - 'null'
+          description: Matched volume published by HNX for the day.
+          example: 16
+        isComplete:
+          type:
+            - boolean
+            - 'null'
+          description: Whether `totalQuantity` equals the HNX total; `null` when HNX has no total for the day yet.
+          example: true
+        trades:
+          type: array
+          description: One entry per matched trade, newest first.
+          items:
+            type: object
+            description: One matched trade.
+            required:
+              - time
+              - side
+              - sideRaw
+              - price
+              - quantity
+              - value
+              - cumulativeVolume
+            properties:
+              time:
+                type: string
+                description: Vietnam time.
+                example: '14:13:59'
+              side:
+                type:
+                  - string
+                  - 'null'
+                description: 'Who initiated the trade: `M` = buyer (mua), `B` = seller (bán).'
+                example: M
+              sideRaw:
+                type:
+                  - string
+                  - 'null'
+                description: 'Code of the source, which reads differently: `B` = buy, `S` = sell. Use `side`.'
+                example: B
+              price:
+                type: number
+                description: VND per bond, including accrued interest.
+                example: 94800
+              quantity:
+                type: number
+                description: Bonds.
+                example: 5
+              value:
+                type: number
+                description: VND.
+                example: 474000
+              cumulativeVolume:
+                type: number
+                description: Bonds matched in the session up to and including this trade.
+                example: 16
+    BondTradesResponse:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              $ref: '#/components/schemas/BondTrades'
+            meta:
+              $ref: '#/components/schemas/BondMeta'
+    BondDeals:
+      type: object
+      description: Negotiated deals of one bond on one day.
+      required:
+        - symbol
+        - tradeDate
+        - count
+        - totalQuantity
+        - totalValue
+        - averagePrice
+        - hnxNegotiatedVolume
+        - isComplete
+        - deals
+      properties:
+        symbol:
+          type: string
+          description: Bond ticker on HNX.
+          example: CII426028
+        tradeDate:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Day of the list; `null` when no such trade has ever been stored for this bond.
+          example: '2026-12-25'
+        count:
+          type: integer
+          description: Number of entries.
+          example: 3
+        totalQuantity:
+          type: number
+          description: Bonds, all entries.
+          example: 354000
+        totalValue:
+          type: number
+          description: VND, all entries.
+        averagePrice:
+          type:
+            - number
+            - 'null'
+          description: '`totalValue` / `totalQuantity`; `null` without deals.'
+          example: 113050.847
+        hnxNegotiatedVolume:
+          type:
+            - number
+            - 'null'
+          description: Negotiated volume published by HNX for the day.
+          example: 354000
+        isComplete:
+          type:
+            - boolean
+            - 'null'
+          description: Whether `totalQuantity` equals the HNX total; `null` when HNX has no total for the day yet.
+          example: true
+        deals:
+          type: array
+          description: One entry per deal, oldest first.
+          items:
+            type: object
+            description: One negotiated deal.
+            required:
+              - time
+              - price
+              - quantity
+              - value
+            properties:
+              time:
+                type: string
+                description: Vietnam time.
+                example: '14:08:25'
+              price:
+                type: number
+                description: VND per bond.
+                example: 130000
+              quantity:
+                type: number
+                description: Bonds.
+                example: 10000
+              value:
+                type: number
+                description: VND.
+                example: 1300000000
+    BondDealsResponse:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              $ref: '#/components/schemas/BondDeals'
+            meta:
+              $ref: '#/components/schemas/BondMeta'
   responses:
     BadRequest:
       description: Invalid or missing parameter — bad enum, range, format, or a missing required query parameter.
@@ -17758,6 +21346,7 @@ x-hayinsights-quota:
     Calendar: 2
     Market: 2
     Equities: 1-3
+    Bonds: 2-3
     News: 2-3
     Commodities: 3
     Crypto: 3
@@ -17776,3 +21365,4 @@ x-tagGroups:
       - Calendar
       - Market
       - Equities
+      - Bonds

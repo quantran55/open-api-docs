@@ -159,6 +159,17 @@
               "GET /openapi/v1/market/vn/equities/{code}/financial-statements",
               "GET /openapi/v1/market/vn/equities/{code}/netflows"
             ]
+          },
+          {
+            "group": "Bonds",
+            "pages": [
+              "GET /openapi/v1/market/vn/corporate-bonds",
+              "GET /openapi/v1/market/vn/corporate-bonds/board",
+              "GET /openapi/v1/market/vn/corporate-bonds/{symbol}/workbook",
+              "GET /openapi/v1/market/vn/corporate-bonds/{symbol}/daily",
+              "GET /openapi/v1/market/vn/corporate-bonds/{symbol}/trades",
+              "GET /openapi/v1/market/vn/corporate-bonds/{symbol}/deals"
+            ]
           }
         ]
       },
@@ -227,6 +238,10 @@
     {
       "source": "/api-reference/macro/indicator-—-fdi-table-jp",
       "destination": "/api-reference/macro/indicators-fdi"
+    },
+    {
+      "source": "/bonds/:slug*",
+      "destination": "/api-reference/bonds/:slug*"
     }
   ]
 }
